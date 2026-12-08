@@ -26,8 +26,9 @@ env:
 
 jobs:
   check:
-    name: just check (lint, types, clippy, deny, vet, bindings, engine deps, secrets)
+    name: just check (lint, types, clippy, deny, unused deps, vet, bindings, engine deps, secrets)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -36,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
-          tools: node pnpm just gitleaks cargo-deny github:mozilla/cargo-vet
+          tools: node pnpm just gitleaks cargo-deny github:mozilla/cargo-vet github:bnjbvr/cargo-machete
       - run: just setup
       - run: just check
       - run: just vet
@@ -48,6 +49,7 @@ jobs:
       matrix:
         os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04","windows-2025"]' || '["macos-15"]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -73,6 +75,7 @@ jobs:
       matrix:
         include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"os":"ubuntu-24.04","recipe":"build-linux"},{"os":"windows-2025","recipe":"build-windows"}]' || '[{"os":"macos-15","recipe":"build-macos"}]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -81,7 +84,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
-          tools: node pnpm just
+          tools: node pnpm just github:rust-secure-code/cargo-auditable
           linux-extra-packages: rpm
       - name: Build
         env:
