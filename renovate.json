@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices", ":semanticCommitsDisabled"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "pin",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "vulnerabilityAlerts": { "minimumReleaseAge": null, "labels": ["security"] },
+  "packageRules": [
+    { "matchManagers": ["github-actions"], "pinDigests": true },
+    { "matchPackageNames": ["tauri", "tauri-build", "/^@tauri-apps//", "/^tauri-plugin-/"], "groupName": "tauri" },
+    { "matchPackageNames": ["specta", "specta-typescript", "tauri-specta"], "groupName": "specta" },
+    { "matchPackageNames": ["/^@tanstack//"], "groupName": "tanstack" },
+    { "matchPackageNames": ["react", "react-dom", "/^@types/react/"], "groupName": "react" },
+    { "matchPackageNames": ["vite", "vitest", "/^@vitejs//", "/^@rolldown//"], "groupName": "vite" },
+    {
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["major"],
+      "labels": ["security-review"]
+    },
+    { "matchFileNames": ["crates/engine/**"], "labels": ["security-review", "engine"] }
+  ]
+}

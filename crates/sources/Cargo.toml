@@ -1,0 +1,15 @@
+[package]
+name = "sources"
+description = "Mail sources: .eml import, Gmail API and Microsoft Graph clients, OAuth 2.0 + PKCE."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Planned deps (add when implemented, each with a cargo-vet audit): oauth2, reqwest (rustls), via the egress crate
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

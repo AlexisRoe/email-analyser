@@ -1,0 +1,15 @@
+[package]
+name = "reputation"
+description = "VirusTotal v3 client with rate limiter and local cache."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Planned deps (add when implemented, each with a cargo-vet audit): reqwest (rustls), via the egress crate
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

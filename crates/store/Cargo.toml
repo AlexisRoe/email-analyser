@@ -1,0 +1,15 @@
+[package]
+name = "store"
+description = "SQLCipher database, migrations, retention sweep and GDPR data export."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Planned deps (add when implemented, each with a cargo-vet audit): rusqlite (bundled-sqlcipher)
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

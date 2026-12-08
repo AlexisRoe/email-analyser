@@ -1,0 +1,115 @@
+# All developer and build commands. Run `just` to list them.
+# Toolchains are pinned in mise.toml and rust-toolchain.toml (`mise install`).
+
+set windows-shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
+
+desktop := "apps/desktop"
+
+default:
+    @just --list
+
+# One-time setup after cloning (after `mise trust && mise install`)
+setup:
+    pnpm install --frozen-lockfile
+    cargo fetch --locked
+    pnpm exec lefthook install
+
+# Regenerate the TypeScript IPC bindings from the Rust commands
+bindings:
+    cargo run --quiet --locked -p email-analyser-app --bin export-bindings
+
+# Full app: Vite HMR + incremental Rust rebuild
+dev: bindings
+    cd {{desktop}} && pnpm tauri dev
+
+# UI only, in a browser with mocked IPC (fastest loop, no Rust build)
+ui:
+    cd {{desktop}} && pnpm dev:mock
+
+# Engine tests + snapshot review
+engine-test:
+    cargo nextest run --locked -p engine
+    @echo "Review changed snapshots with: cargo insta review"
+
+# Print the engine report for one .eml file as JSON
+analyse file:
+    cargo run --quiet --locked -p engine --example analyse -- "{{file}}"
+
+# iPad simulator (deferred until `tauri ios init`)
+ios-sim:
+    @echo "iPadOS is not set up yet: run 'pnpm tauri ios init' in {{desktop}} first." && exit 1
+
+# Everything that must pass before a push (also the pre-push hook and CI)
+check: lint typecheck rust-lint deny check-engine-deps check-bindings secrets-scan
+
+# Formatting and lints (TypeScript + Rust)
+lint:
+    cd {{desktop}} && pnpm lint
+    cargo fmt --all --check
+
+typecheck:
+    cd {{desktop}} && pnpm typecheck
+
+rust-lint:
+    cargo clippy --locked --workspace --all-targets -- -D warnings
+
+# All tests (Rust + UI unit tests)
+test:
+    cargo nextest run --locked --workspace
+    cd {{desktop}} && pnpm test
+
+# UI tests in WebKit/Chromium with mocked IPC (needs `pnpm exec playwright install` once)
+e2e:
+    cd {{desktop}} && pnpm e2e
+
+# Dependency policy: advisories, licences, sources, bans
+deny:
+    cargo deny --locked check --hide-inclusion-graph
+
+# Supply-chain audits (cargo-vet)
+vet:
+    cargo vet --locked
+
+# Concept rule 3: no I/O crates or workspace crates in the engine's tree
+check-engine-deps:
+    bash scripts/check-engine-deps.sh
+
+# Concept rule 1: committed bindings must match a fresh export
+check-bindings:
+    bash scripts/check-bindings.sh
+
+# Secret scan of the working tree
+secrets-scan:
+    gitleaks dir --no-banner --redact .
+
+# Fuzz the engine for 10 minutes (needs a nightly toolchain and cargo-fuzz)
+fuzz target="analyse" seconds="600":
+    cd crates/engine/fuzz && cargo +nightly fuzz run {{target}} -- -max_total_time={{seconds}}
+
+# CycloneDX SBOM for the Cargo workspace (the npm SBOM is produced in release.yml)
+sbom:
+    cargo cyclonedx --format json --all
+
+# Store development secrets in the OS keychain (no .env files)
+dev-secrets:
+    @echo "Not implemented yet: will prompt for test-tenant credentials and store them in the keychain." && exit 1
+
+# Build the app for the current OS
+[macos]
+build *args: (build-macos args)
+[linux]
+build *args: (build-linux args)
+[windows]
+build *args: (build-windows args)
+
+build-macos *args:
+    bash scripts/build-macos.sh {{args}}
+
+build-linux *args:
+    bash scripts/build-linux.sh {{args}}
+
+build-windows *args:
+    pwsh -NoProfile -File scripts/build-windows.ps1 {{args}}
+
+build-ipad *args:
+    bash scripts/build-ipad.sh {{args}}

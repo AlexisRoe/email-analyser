@@ -1,0 +1,24 @@
+# Strict bans for the analysis engine (concept rule 3). Checked by `just check-engine-deps`:
+#   cargo deny --manifest-path crates/engine/Cargo.toml check bans --config crates/engine/deny.toml
+# The engine parses hostile input and must not be able to reach the network, the file system,
+# an async runtime, the keychain or any other workspace crate.
+
+[graph]
+all-features = true
+# Dev-dependencies (insta, serde_json) never ship in the engine.
+exclude-dev = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+deny = [
+  # Async runtimes and networking
+  "tokio", "async-std", "smol", "mio", "socket2", "hyper", "reqwest", "ureq", "curl",
+  "rustls", "native-tls", "openssl", "hickory-resolver", "trust-dns-resolver", "tungstenite",
+  # File system, processes, storage, keychain, logging sinks
+  "walkdir", "tempfile", "notify", "rusqlite", "libsqlite3-sys", "sled", "keyring",
+  "security-framework", "secret-service", "tracing-appender", "fs-err", "dirs", "directories",
+  # Tauri and the app's other workspace crates (the engine depends on none of them)
+  "tauri", "sources", "auth-checks", "reputation", "siem", "store", "secrets", "egress",
+  "email-analyser-app",
+]

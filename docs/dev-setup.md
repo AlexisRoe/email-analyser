@@ -1,0 +1,68 @@
+# Development setup
+
+You need `git`, [`mise`](https://mise.jdx.dev) and the platform's native build tools.
+`mise install && just setup` does the rest. iPadOS builds need a Mac with Xcode (not set up yet).
+
+## Prerequisites per OS
+
+| OS | Native prerequisites | Can build |
+| --- | --- | --- |
+| Windows 10/11 | Visual Studio Build Tools (C++ workload), WebView2 (preinstalled on 11), PowerShell 7 | Windows |
+| macOS | Xcode + command line tools | macOS (iPadOS later) |
+| Linux | `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `build-essential`, `pkg-config` | Linux |
+
+Rust is installed through `rustup`, which reads the pinned version from `rust-toolchain.toml`.
+
+## One-time setup
+
+```bash
+git clone git@github.com:AlexisRoe/email-analyser.git && cd email-analyser
+mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo-deny/vet/nextest/cyclonedx
+just setup                   # pnpm install --frozen-lockfile, cargo fetch --locked, lefthook install
+just bindings                # export TypeScript bindings from the Rust commands
+```
+
+## Daily loops
+
+| Command | What it does | Use when |
+| --- | --- | --- |
+| `just dev` | `tauri dev`: Vite HMR + Rust rebuild, bindings re-exported first | full-app work |
+| `just ui` | Vite in the browser with typed `mockCommands` fixtures (`src/ipc/mocks.ts`) | pure UI work |
+| `just engine-test` | `cargo nextest run -p engine` + insta snapshots | engine work |
+| `just analyse <file.eml>` | prints the engine report as JSON | exploring samples |
+| `just test` | all Rust and UI unit tests | before committing |
+| `just e2e` | Playwright (WebKit + Chromium) against mocked IPC | UI flows |
+| `just check` | Biome, tsc, rustfmt, clippy `-D warnings`, cargo-deny, engine dep check, bindings drift, gitleaks | before every push (pre-push hook) |
+| `just vet` | cargo-vet audits | after dependency changes |
+| `just fuzz` | cargo-fuzz on `engine::analyse` for 10 min (nightly) | after parser/sanitiser changes |
+
+## Rules the tooling enforces
+
+1. `apps/desktop/src/ipc/bindings.ts` is generated (`just bindings`); CI fails if it is stale.
+2. Only `apps/desktop/src/ipc/` may import `@tauri-apps/api` (Biome `noRestrictedImports`).
+3. `crates/engine` has no network, file-system, async-runtime, keychain or workspace-crate
+   dependencies (`crates/engine/deny.toml` + `scripts/check-engine-deps.sh`).
+4. Every new IPC command must be listed in `src-tauri/build.rs` **and** granted in
+   `src-tauri/capabilities/main.json` **and** allowed in `isolation/index.js`; otherwise it is denied.
+5. `unsafe` is forbidden in all our crates; panicking constructs are linted.
+
+## Adding dependencies
+
+- **npm:** `pnpm add <pkg>@<exact-version>` in `apps/desktop`. Versions younger than 7 days are
+  refused (`minimumReleaseAge`). Install scripts are blocked unless added to
+  `onlyBuiltDependencies` in `pnpm-workspace.yaml` (needs review).
+- **Rust:** add an exact `=x.y.z` pin to `[workspace.dependencies]`, then run `just deny` and
+  `just vet`. New crates need a cargo-vet audit (`cargo vet certify`) or a trusted import.
+- Security fixes may skip the cooldown; note the advisory ID next to the pin.
+
+## Dev-time security
+
+- No production credentials on dev machines: use a dedicated test mail tenant and `testdata/`.
+- No `.env` files. Development secrets go into the OS keychain (`just dev-secrets`, planned).
+- Malicious samples stay defanged and in encrypted archives (`testdata/malicious/README.md`).
+
+## Speeding up Rust builds
+
+Dependencies are built with `opt-level = 1` in dev. Optionally use `sccache`
+(`export RUSTC_WRAPPER=sccache`) and `mold` on Linux. Most engine work does not need Tauri at all:
+use `just engine-test` and `just analyse`.

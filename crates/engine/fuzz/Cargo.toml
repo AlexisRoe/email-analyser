@@ -1,0 +1,23 @@
+# cargo-fuzz targets for the engine (nightly only; run via `just fuzz`).
+[package]
+name = "engine-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+engine = { path = ".." }
+
+# Separate workspace so the stable toolchain never builds this crate.
+[workspace]
+
+[[bin]]
+name = "analyse"
+path = "fuzz_targets/analyse.rs"
+test = false
+doc = false
+bench = false

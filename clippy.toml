@@ -1,0 +1,8 @@
+# Product and protocol names used in docs (not code identifiers).
+doc-valid-idents = ["VirusTotal", "DoH", "OAuth", "SQLCipher", "SQLite", "iPadOS", "macOS", "TypeScript", "JavaScript", "YARA-X", "DKIM", "DMARC", "NDJSON", "..", "PKCE"]
+# Tests may unwrap/expect/panic.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-print-in-tests = true

@@ -1,0 +1,39 @@
+[package]
+name = "email-analyser-app"
+description = "Email Analyser app core: the trusted broker between UI, engine, storage and network."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "email-analyser-app"
+
+[lib]
+name = "email_analyser_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { workspace = true, features = ["isolation"] }
+
+[dependencies]
+engine.workspace = true
+sources.workspace = true
+auth-checks.workspace = true
+reputation.workspace = true
+siem.workspace = true
+store.workspace = true
+secrets.workspace = true
+egress.workspace = true
+
+tauri = { workspace = true, features = ["wry", "common-controls-v6", "isolation", "compression"] }
+tauri-specta.workspace = true
+specta.workspace = true
+specta-typescript.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "time", "sync", "macros"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["fmt", "env-filter", "std"] }
+
+[lints]
+workspace = true

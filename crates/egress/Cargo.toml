@@ -1,0 +1,15 @@
+[package]
+name = "egress"
+description = "Single network egress point: host allowlist, rustls config, DNS-over-HTTPS resolver."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Planned deps (add when implemented, each with a cargo-vet audit): rustls, hickory-resolver
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

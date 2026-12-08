@@ -1,0 +1,71 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/desktop/src-tauri"]
+# The fuzz crate needs nightly and has its own workspace.
+exclude = ["crates/engine/fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/AlexisRoe/email-analyser"
+publish = false
+
+[workspace.dependencies]
+# Workspace crates
+engine = { path = "crates/engine" }
+sources = { path = "crates/sources" }
+auth-checks = { path = "crates/auth-checks" }
+reputation = { path = "crates/reputation" }
+siem = { path = "crates/siem" }
+store = { path = "crates/store" }
+secrets = { path = "crates/secrets" }
+egress = { path = "crates/egress" }
+
+# Third-party (exact pins; bump via Renovate after the cooldown)
+serde = { version = "=1.0.229", features = ["derive"] }
+# Security exception to the 7-day cooldown: 1.0.157 fixes RUSTSEC-2026-0649, -0650, -0659.
+serde_json = "=1.0.157"
+thiserror = "=2.0.21"
+specta = { version = "=2.0.0-rc.28", features = ["derive"] }
+specta-typescript = "=0.0.15"
+tauri = { version = "=2.13.0", default-features = false }
+tauri-build = "=2.8.0"
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+tokio = { version = "=1.54.1", default-features = false }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", default-features = false }
+insta = { version = "=1.49.0", features = ["json", "redactions"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+# No panics on hostile input: forbid the usual panic sources in non-test code.
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+indexing_slicing = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"
+# Must stay "unwind": the core wraps engine::analyse in catch_unwind.
+panic = "unwind"

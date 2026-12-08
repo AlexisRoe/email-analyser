@@ -1,0 +1,19 @@
+# Default owner
+*                                         @AlexisRoe
+
+# Security-critical paths: changes need a review from a security owner.
+/apps/desktop/src-tauri/capabilities/     @AlexisRoe
+/apps/desktop/src-tauri/tauri.conf.json   @AlexisRoe
+/apps/desktop/src-tauri/build.rs          @AlexisRoe
+/apps/desktop/isolation/                  @AlexisRoe
+/apps/desktop/src/sandbox/                @AlexisRoe
+/crates/engine/                           @AlexisRoe
+/crates/egress/                           @AlexisRoe
+/crates/siem/                             @AlexisRoe
+/crates/secrets/                          @AlexisRoe
+/deny.toml                                @AlexisRoe
+/crates/engine/deny.toml                  @AlexisRoe
+/supply-chain/                            @AlexisRoe
+/pnpm-workspace.yaml                      @AlexisRoe
+/.github/                                 @AlexisRoe
+/scripts/                                 @AlexisRoe

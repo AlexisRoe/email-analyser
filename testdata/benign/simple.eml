@@ -1,0 +1,13 @@
+From: Alice Example <alice@example.org>
+To: Bob Example <bob@example.net>
+Subject: Lunch on Friday
+Date: Mon, 07 Dec 2026 10:00:00 +0100
+Message-ID: <benign-simple-0001@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Bob,
+
+are we still on for lunch on Friday?
+
+Alice

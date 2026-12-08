@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+
+# Supply chain: a new package version must be public for 7 days (minutes) before it can be
+# installed. Gives the ecosystem time to spot and yank compromised releases.
+minimumReleaseAge: 10080
+
+# pnpm 10 runs no dependency install scripts unless listed in onlyBuiltDependencies (empty).
+# Scripts we know about and deliberately skip are listed here so they don't show up as
+# pending approvals (lefthook: hooks are installed explicitly by `just setup`).
+# Note: strictDepBuilds is not used because pnpm 10.34 also fails on ignored packages.
+onlyBuiltDependencies: []
+ignoredBuiltDependencies:
+  - lefthook
+
+# Exact versions only; lockfile is the source of truth.
+savePrefix: ""
+engineStrict: true
