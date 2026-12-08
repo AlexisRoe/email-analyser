@@ -1,0 +1,58 @@
+# Dependency updates (replaces Renovate, see docs/adr/0012-dependabot-instead-of-renovate.md).
+#
+# Waiting period: version updates wait 7 days after a release (cooldown), the same as pnpm's
+# minimumReleaseAge in pnpm-workspace.yaml. Security updates (repository setting, triggered by
+# Dependabot alerts) skip the cooldown.
+# Not covered by Dependabot: the tools in mise.toml and the fuzz crate (no committed lockfile);
+# bump those by hand.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      tauri:
+        patterns: ["tauri", "tauri-build", "tauri-plugin-*"]
+      specta:
+        patterns: ["specta", "specta-typescript", "tauri-specta"]
+
+  - package-ecosystem: npm # pnpm workspace: the lockfile is at the root
+    directories: ["/", "/apps/desktop"]
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    versioning-strategy: increase # keep exact pins
+    groups:
+      tauri:
+        patterns: ["@tauri-apps/*"]
+      tanstack:
+        patterns: ["@tanstack/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      vite:
+        patterns: ["vite", "vitest", "@vitest/*", "@vitejs/*", "@rolldown/*"]
+
+  - package-ecosystem: github-actions # updates the SHA pins and their version comments
+    directories: ["/", "/.github/actions/setup"]
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: rust-toolchain # rust-toolchain.toml
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7

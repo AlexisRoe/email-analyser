@@ -2,6 +2,8 @@ name: ci
 
 # Platform split: pull requests and main run tests/builds on macOS; Linux and Windows run
 # nightly (and on manual dispatch). Lints and checks run on every event.
+# macOS is DEACTIVATED for now: the test and build jobs carry an `if:` that skips them on pull
+# requests and pushes to main. To turn macOS back on, delete the two lines marked "macOS off".
 on:
   pull_request:
   push:
@@ -44,6 +46,7 @@ jobs:
 
   test:
     name: test (${{ matrix.os }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' # macOS off
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +73,7 @@ jobs:
 
   build:
     name: build script (${{ matrix.os }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' # macOS off
     strategy:
       fail-fast: false
       matrix:

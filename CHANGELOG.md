@@ -6,14 +6,35 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+Tooling release: no app changes. Coverage thresholds, first-setup script, unused-dependency check,
+dependency list embedded in built binaries, dependency review, stricter Biome rules, Dependabot
+instead of Renovate. macOS is
+deactivated in CI for now. Full notes: [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md).
+
 ### Added
 
+- `scripts/first-setup.sh` (`just doctor`) checks the local setup and offers to fix it.
+- `just coverage` with coverage thresholds for the Rust crates and the frontend.
 - Release binaries built by the build scripts embed their dependency list (`cargo auditable`);
   check a built app with `cargo audit bin` (see `docs/BUILDING.md`).
 - `just check` reports unused Rust dependencies (`cargo machete`).
 - Dependency review on pull requests; `timeout-minutes` on every CI job.
 - Stricter Biome rules (`noExplicitAny`, `useImportType`, `noEnum`) and organize-imports.
 - Shared Claude Code project settings (`.claude/settings.json`) with a format-on-edit hook.
+
+### Changed
+
+- Biome 2.6.10, taken before the 7-day waiting period ended (maintainer exception).
+- macOS test and build jobs deactivated in CI and in the release workflow for now.
+- Dependabot replaces Renovate for dependency updates (7-day cooldown, security updates on);
+  `renovate.json` removed (ADR 0012).
+
+### Fixed
+
+- `first-setup.sh` detects mise and cargo by probing the login shell instead of searching startup
+  files.
 
 ## [0.1.0] - 2026-12-08
 
@@ -30,5 +51,6 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlexisRoe/email-analyser/releases/tag/v0.1.0

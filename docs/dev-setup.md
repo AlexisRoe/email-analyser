@@ -69,7 +69,8 @@ just bindings                # export TypeScript bindings from the Rust commands
 
 ## Coverage thresholds
 
-`just coverage` (CI: the macOS test job) fails when coverage drops below these values:
+`just coverage` (CI: the macOS test job, **deactivated for now**, so run it locally) fails when
+coverage drops below these values:
 
 | Scope | Tool | Threshold | Where it is set |
 | --- | --- | --- | --- |
@@ -123,8 +124,13 @@ use `just engine-test` and `just analyse`.
 
 | Event | Lints and checks (`ci / check`, `security`) | Tests and build scripts |
 |---|---|---|
-| Pull request, push to `main` | Linux | macOS |
+| Pull request, push to `main` | Linux | ~~macOS~~ none (macOS deactivated for now) |
 | Nightly (and manual dispatch) | Linux | Linux, Windows |
+
+- **macOS is deactivated for now** in `ci` (test and build script jobs, via an `if:` marked
+  `macOS off`) and in `release` (the matrix entry is commented out). Until it is back, pull
+  requests get no test, coverage or build-script run: run `just test` / `just coverage`
+  locally, and dispatch `ci` on the branch for Linux and Windows.
 
 - Every job uses `.github/actions/setup`, which installs only the mise tools that job needs.
   Cargo tools come as prebuilt binaries from each project's own GitHub release, checked
@@ -146,10 +152,12 @@ use `just engine-test` and `just analyse`.
   policy stays in `deny.toml`.
 - Every job has a `timeout-minutes` (about 3× its usual run time), so a hung job does not run
   for GitHub's default of 6 hours.
-- Repository settings: Dependabot **alerts** are on (Settings → Code security; Renovate's
-  `vulnerabilityAlerts` reads them). Dependabot **security updates** stay off: Renovate opens
-  the update pull requests, with the 7-day waiting period. The Renovate GitHub app must be
-  installed for this repository, otherwise `renovate.json` is unused.
+- Dependency updates come from Dependabot ([ADR 0012](adr/0012-dependabot-instead-of-renovate.md)).
+  Version updates (`.github/dependabot.yml`: Cargo, npm, GitHub Actions, Rust toolchain) run
+  weekly and wait 7 days after a release (`cooldown`, the same as pnpm's `minimumReleaseAge`).
+  Repository settings: Dependabot **alerts** and **security updates** are on; security updates
+  skip the cooldown. If pnpm refuses a security fix younger than 7 days, add its exact versions
+  to `minimumReleaseAgeExclude` with the advisory ID. `mise.toml` tools are bumped by hand.
 - CI builds use `line-tables-only` debug info (backtraces keep file:line) for faster compiles.
 - Releases: see [`releases/README.md`](releases/README.md); every tag needs its notes file and a
   [`CHANGELOG.md`](../CHANGELOG.md) entry.

@@ -26,7 +26,7 @@ code, configuration or CI; the "Where" column points to it. Status reflects the 
 | Data at rest | lost laptop, backups | SQLCipher, key in keychain, `secure_delete`, retention sweep | `store`, `store::retention::Settings` | defaults done; storage stub |
 | Compromised webview | XSS escalating to native calls | strict CSP, no remote origins, `freezePrototype`, **Isolation pattern** with command allowlist, capabilities deny-by-default for app commands, no fs/shell/http plugins | `tauri.conf.json`, `isolation/`, `build.rs`, `capabilities/` | done |
 | Engine reaching out | compromised dependency phones home | engine dep bans (cargo-deny + tree scan); all egress via `egress::Allowlist` | `crates/engine/deny.toml`, `scripts/check-engine-deps.sh` | done (CI) |
-| Supply chain | typosquat, hijacked crate | lockfiles + frozen installs; 7-day cooldown (pnpm, Renovate); install scripts blocked; cargo-deny, cargo-vet, OSV, SBOM; actions pinned by SHA; zizmor | `pnpm-workspace.yaml`, `deny.toml`, `supply-chain/`, `.github/` | done |
+| Supply chain | typosquat, hijacked crate | lockfiles + frozen installs; 7-day cooldown (pnpm, Dependabot); install scripts blocked; cargo-deny, cargo-vet, OSV, SBOM; actions pinned by SHA; zizmor | `pnpm-workspace.yaml`, `deny.toml`, `supply-chain/`, `.github/` | done |
 | Tampered source or build | modified clone, poisoned script | signed tags + `git verify-tag` in build scripts; dirty-tree refusal; pin checks; attestations + checksums | `scripts/preflight.sh`, `release.yml` | done |
 | UI ↔ core input tampering | oversized or malformed IPC payloads | isolation hook size/command check; `deny_unknown_fields`; validated newtypes (`MessageId`); coarse `AppError` | `isolation/index.js`, `commands/` | done |
 

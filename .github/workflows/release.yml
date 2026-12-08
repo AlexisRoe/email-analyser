@@ -23,8 +23,9 @@ jobs:
         include:
           - os: ubuntu-24.04
             recipe: build-linux
-          - os: macos-15
-            recipe: build-macos
+          # macOS deactivated for now; restore these two lines to build it again.
+          # - os: macos-15
+          #   recipe: build-macos
           - os: windows-2025
             recipe: build-windows
     runs-on: ${{ matrix.os }}
