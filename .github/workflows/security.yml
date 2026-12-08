@@ -19,6 +19,7 @@ jobs:
   semgrep:
     name: semgrep (SAST)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -33,6 +34,7 @@ jobs:
     # toolchain/dependencies or this workflow changed; on main, nightly and dispatch always.
     name: detect Rust changes
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
@@ -64,6 +66,7 @@ jobs:
       matrix:
         language: [javascript-typescript, rust, actions]
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       security-events: write # upload CodeQL results to code scanning
@@ -91,6 +94,7 @@ jobs:
   osv-scanner:
     name: osv-scanner (lockfiles)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -103,9 +107,31 @@ jobs:
             --lockfile=Cargo.lock
             --lockfile=pnpm-lock.yaml
 
+  dependency-review:
+    # Compares the dependency graph of base and head (Cargo.lock, pnpm-lock.yaml, workflows)
+    # and fails when a pull request adds a dependency with a known high/critical advisory.
+    # Licence policy stays in deny.toml. Needs the repository's dependency graph (on for
+    # public repositories).
+    name: dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # only for the summary comment when the review fails
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
   rust-supply-chain:
     name: cargo-deny + cargo-vet
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -124,6 +150,7 @@ jobs:
   gitleaks:
     name: gitleaks (full history)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -141,6 +168,7 @@ jobs:
   zizmor:
     name: zizmor (workflow audit)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -156,6 +184,7 @@ jobs:
     name: cargo-fuzz (30 min, nightly only)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:

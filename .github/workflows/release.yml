@@ -28,6 +28,7 @@ jobs:
           - os: windows-2025
             recipe: build-windows
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -43,7 +44,7 @@ jobs:
       # No caches in release builds (cache poisoning).
       - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
-          tools: node pnpm just
+          tools: node pnpm just github:rust-secure-code/cargo-auditable
           linux-extra-packages: rpm
           cache: "false"
       # The runner has no maintainer keys, so the tag signature is verified by users
@@ -74,6 +75,7 @@ jobs:
     needs: [build]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write # create the GitHub release
       id-token: write # Sigstore signing for attestations

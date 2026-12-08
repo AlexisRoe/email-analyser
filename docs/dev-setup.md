@@ -37,7 +37,7 @@ not already contain it.
 The same steps by hand:
 
 ```bash
-mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo-deny/vet/nextest/llvm-cov/cyclonedx
+mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo-deny/vet/nextest/llvm-cov/cyclonedx/machete/auditable
 just setup                   # pnpm install --frozen-lockfile, cargo fetch --locked, lefthook install
 just bindings                # export TypeScript bindings from the Rust commands
 ```
@@ -53,7 +53,7 @@ just bindings                # export TypeScript bindings from the Rust commands
 | `just test` | all Rust and UI unit tests | before committing |
 | `just coverage` | the same tests with coverage; fails below the thresholds | before pushing tests or code |
 | `just e2e` | Playwright (WebKit + Chromium) against mocked IPC | UI flows |
-| `just check` | Biome, tsc, rustfmt, clippy `-D warnings`, cargo-deny, engine dep check, bindings drift, gitleaks | before every push (pre-push hook) |
+| `just check` | Biome, tsc, rustfmt, clippy `-D warnings`, cargo-deny, unused deps (cargo-machete), engine dep check, bindings drift, gitleaks | before every push (pre-push hook) |
 | `just vet` | cargo-vet audits | after dependency changes |
 | `just fuzz` | cargo-fuzz on `engine::analyse` for 10 min (nightly) | after parser/sanitiser changes |
 
@@ -98,12 +98,20 @@ just bindings                # export TypeScript bindings from the Rust commands
 - **Rust:** add an exact `=x.y.z` pin to `[workspace.dependencies]`, then run `just deny` and
   `just vet`. New crates need a cargo-vet audit (`cargo vet certify`) or a trusted import.
 - Security fixes may skip the cooldown; note the advisory ID next to the pin.
+- `just unused-deps` (part of `just check`) runs `cargo machete`. A crate it cannot see being
+  used (only through macros, derives or `build.rs`) goes into that crate's
+  `[package.metadata.cargo-machete] ignored` list, with a comment giving the reason.
 
 ## Dev-time security
 
 - No production credentials on dev machines: use a dedicated test mail tenant and `testdata/`.
 - No `.env` files. Development secrets go into the OS keychain (`just dev-secrets`, planned).
 - Malicious samples stay defanged and in encrypted archives (`testdata/malicious/README.md`).
+- Claude Code: `.claude/settings.json` (committed) denies reading `.env*`, keys and
+  `testdata/malicious/`, force pushes, pushes to `main` and `git commit --no-verify`. A
+  PostToolUse hook (`.claude/hooks/format-edited-file.sh`) formats each edited file with Biome
+  or rustfmt and never blocks. Personal settings go into `.claude/settings.local.json`
+  (git-ignored).
 
 ## Speeding up Rust builds
 
@@ -133,6 +141,15 @@ use `just engine-test` and `just analyse`.
   nightly and dispatch. When skipped, the `codeql (rust)` check still reports success.
 - On macOS the test job runs `just coverage` (one instrumented build, in
   `target/llvm-cov-target/`) instead of `just test`; the nightly Linux and Windows runs use `just test`.
+- `dependency review` (pull requests only) compares the dependency graph of base and head and
+  fails when the pull request adds a dependency with a high or critical advisory. Licence
+  policy stays in `deny.toml`.
+- Every job has a `timeout-minutes` (about 3× its usual run time), so a hung job does not run
+  for GitHub's default of 6 hours.
+- Repository settings: Dependabot **alerts** are on (Settings → Code security; Renovate's
+  `vulnerabilityAlerts` reads them). Dependabot **security updates** stay off: Renovate opens
+  the update pull requests, with the 7-day waiting period. The Renovate GitHub app must be
+  installed for this repository, otherwise `renovate.json` is unused.
 - CI builds use `line-tables-only` debug info (backtraces keep file:line) for faster compiles.
 - Releases: see [`releases/README.md`](releases/README.md); every tag needs its notes file and a
   [`CHANGELOG.md`](../CHANGELOG.md) entry.

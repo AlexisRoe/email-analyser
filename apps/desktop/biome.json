@@ -7,6 +7,7 @@
     "root": "../.."
   },
   "files": {
+    "ignoreUnknown": true,
     "includes": [
       "**",
       "!src/ipc/bindings.ts",
@@ -31,9 +32,12 @@
         "noGlobalEval": "error"
       },
       "suspicious": {
+        "noExplicitAny": "error",
         "noConsole": "error"
       },
       "style": {
+        "useImportType": "error",
+        "noEnum": "error",
         "noRestrictedImports": {
           "level": "error",
           "options": {
@@ -45,6 +49,14 @@
             ]
           }
         }
+      }
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
       }
     }
   },

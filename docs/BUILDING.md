@@ -38,6 +38,25 @@ signed tag, checks the pinned Rust/Node/pnpm versions and installs from lockfile
 
 Outputs land in `target/release/bundle/`.
 
+The build scripts compile through [`cargo auditable`](https://github.com/rust-secure-code/cargo-auditable)
+(installed by `mise install`), which embeds the exact list of crates (names, versions, sources)
+into the executable as a few KB of compressed JSON. It has no effect at runtime.
+
+### Check your binary for vulnerable crates
+
+Months after a build you can check it against the current RustSec advisories, without
+the source or the lockfile:
+
+```bash
+cargo install cargo-audit --locked   # once
+cargo audit bin target/release/email-analyser-app            # Linux
+cargo audit bin "target/release/bundle/macos/Email Analyser.app/Contents/MacOS/email-analyser-app"
+cargo audit bin target\release\email-analyser-app.exe        # Windows
+```
+
+Trivy, Grype and osv-scanner read the same data. The CycloneDX SBOMs attached to each release
+describe the source tree; the embedded list describes the exact binary you built.
+
 ## 4. Updating
 
 `git fetch --tags`, verify and check out the new tag, run `just build` again.
