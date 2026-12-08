@@ -1,7 +1,7 @@
 # Exact toolchain pin. Build scripts and CI refuse to build with a different rustc.
 [toolchain]
 channel = "1.99.1"
-components = ["rustfmt", "clippy"]
+components = ["rustfmt", "clippy", "llvm-tools-preview"]
 profile = "minimal"
 # iPadOS targets are added once `tauri ios init` has been run:
 # targets = ["aarch64-apple-ios", "aarch64-apple-ios-sim"]
