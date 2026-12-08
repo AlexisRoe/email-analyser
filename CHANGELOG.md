@@ -9,7 +9,8 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 ## [0.2.0] - 2026-12-08
 
 Tooling release: no app changes. Coverage thresholds, first-setup script, unused-dependency check,
-dependency list embedded in built binaries, dependency review and stricter Biome rules. macOS is
+dependency list embedded in built binaries, dependency review, stricter Biome rules, Dependabot
+instead of Renovate. macOS is
 deactivated in CI for now. Full notes: [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md).
 
 ### Added
@@ -27,6 +28,8 @@ deactivated in CI for now. Full notes: [docs/releases/v0.2.0.md](docs/releases/v
 
 - Biome 2.6.10, taken before the 7-day waiting period ended (maintainer exception).
 - macOS test and build jobs deactivated in CI and in the release workflow for now.
+- Dependabot replaces Renovate for dependency updates (7-day cooldown, security updates on);
+  `renovate.json` removed (ADR 0012).
 
 ### Fixed
 

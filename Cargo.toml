@@ -23,7 +23,7 @@ store = { path = "crates/store" }
 secrets = { path = "crates/secrets" }
 egress = { path = "crates/egress" }
 
-# Third-party (exact pins; bump via Renovate after the cooldown)
+# Third-party (exact pins; bumped by Dependabot after the 7-day cooldown)
 serde = { version = "=1.0.229", features = ["derive"] }
 # Security exception to the 7-day cooldown: 1.0.157 fixes RUSTSEC-2026-0649, -0650, -0659.
 serde_json = "=1.0.157"

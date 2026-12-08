@@ -13,4 +13,5 @@ One cargo workspace + one pnpm workspace, `just` as task runner, `mise` + `rust-
 
 ## Consequences
 
-`mise.toml`, `rust-toolchain.toml`, `pnpm-workspace.yaml`, `renovate.json`.
+`mise.toml`, `rust-toolchain.toml`, `pnpm-workspace.yaml`, `renovate.json` (replaced by
+`.github/dependabot.yml`, see ADR 0012).
