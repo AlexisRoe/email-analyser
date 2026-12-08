@@ -15,6 +15,7 @@ cargo-deny = "0.22.3"                                     # aqua:EmbarkStudios/c
 "github:CycloneDX/cyclonedx-rust-cargo" = { version = "0.5.10", version_prefix = "cargo-cyclonedx-" }
 "github:bnjbvr/cargo-machete" = "0.10.1"                  # unused dependencies (just unused-deps)
 "github:rust-secure-code/cargo-auditable" = "0.7.8"     # dependency list embedded in release binaries
+"github:crate-ci/committed" = "1.1.12"                    # commit message check (committed.toml)
 
 [settings]
 # Never pick up tool versions from unrelated legacy files (.nvmrc etc.).

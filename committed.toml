@@ -1,0 +1,27 @@
+# Commit message rules (Conventional Commits 1.0.0), checked by `committed` (crate-ci/committed):
+# locally by the lefthook commit-msg hook, in CI by .github/workflows/pr-checks.yml (every commit
+# of the pull request and the PR title, which becomes the squash commit). See
+# docs/dev-setup.md#commit-messages-and-pull-requests.
+#
+# Format: `type(scope)!: subject`. Scope is optional; `!` or a `BREAKING CHANGE:` footer marks a
+# breaking change.
+style = "conventional"
+allowed_types = ["feat", "fix", "perf", "refactor", "docs", "test", "build", "ci", "chore", "revert", "security"]
+allowed_scopes = [
+  "engine", "sources", "auth-checks", "reputation", "siem", "store", "secrets", "egress",
+  "app", "ui", "ipc", "sandbox", "ci", "deps", "docs",
+]
+subject_length = 72
+# Lower-case subjects are the convention, but Dependabot writes "Bump …"; accept both.
+subject_capitalized = false
+# The subject starts with an imperative verb ("add", not "added"/"adds"). This is the default;
+# stated here because it is the rule people trip over most.
+imperative_subject = true
+# No merge commits on a branch: rebase onto main instead (`git pull --rebase`).
+merge_commit = false
+# `fixup!`/`squash!` commits are fine locally before `git rebase --autosquash`; CI passes
+# `--no-fixup`, so they cannot be merged.
+no_fixup = false
+# Dependabot's own commits are not checked (their subjects can exceed the length limit and get
+# rewritten on every rebase); the PR title is, and it becomes the squash commit.
+ignore_author_re = "^dependabot\\[bot\\]"

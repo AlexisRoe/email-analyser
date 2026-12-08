@@ -1,8 +1,9 @@
 # Git hooks. Installed by the root `prepare` script on `pnpm install` (not in CI), see
 # scripts/git-hooks.mjs. Each command runs only when matching files are staged (pre-commit) or
-# pushed (pre-push), so a docs-only change stays fast. Skip one command for a single run with
-# e.g. `LEFTHOOK_EXCLUDE=test-rust git push`; `--no-verify` is for emergencies only (CI still
-# runs everything). Table and timings: docs/dev-setup.md#git-hooks.
+# pushed (pre-push), so a docs-only change stays fast; commit-msg checks the message format.
+# Skip one command for a single run with e.g. `LEFTHOOK_EXCLUDE=test-rust git push`;
+# `--no-verify` is for emergencies only (CI still runs everything).
+# Table and timings: docs/dev-setup.md#git-hooks.
 pre-commit:
   # Only fast, file-local work on the staged files: format, apply safe lint fixes, re-stage the
   # result (stage_fixed). A lint error that cannot be fixed automatically rejects the commit.
@@ -20,6 +21,12 @@ pre-commit:
       stage_fixed: true
     gitleaks:
       run: gitleaks git --staged --no-banner --redact .
+
+commit-msg:
+  # Conventional Commits (committed.toml). CI checks every commit of a pull request again.
+  commands:
+    committed:
+      run: committed --commit-file {1}
 
 pre-push:
   # `just check` covers Biome, tsc, rustfmt, clippy, cargo-deny, unused deps, bindings, gitleaks.

@@ -1,0 +1,64 @@
+name: pr-checks
+
+# Pull request conventions (docs/dev-setup.md#commit-messages-and-pull-requests):
+# - every commit and the PR title follow Conventional Commits (committed.toml); the title becomes
+#   the squash commit on main
+# - the PR description has every section of .github/pull_request_template.md
+# `edited` re-runs the checks after the title or description is fixed.
+# PR title and body are untrusted input: they reach the scripts only through `env:`.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    name: conventional commits (commits + PR title)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          tools: github:crate-ci/committed
+          linux-deps: "false"
+          rust-cache: "false"
+      - name: Commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: committed --no-fixup "$BASE..$HEAD"
+      - name: PR title
+        if: ${{ !cancelled() }}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | committed --no-fixup --commit-file -
+
+  template:
+    name: pr template sections
+    # Dependabot writes its own description (release notes, changelog).
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/check-pr-body.sh
+          sparse-checkout-cone-mode: false
+      - name: Required sections
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/check-pr-body.sh
