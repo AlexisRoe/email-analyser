@@ -4,7 +4,7 @@ import { mockCommands } from "./bindings";
 
 export function installMocks(): void {
   mockCommands({
-    appInfo: () => ({ app_version: "0.1.0-mock", engine_version: "0.1.0", rules_version: 0 }),
+    appInfo: () => ({ app_version: "0.2.0-mock", engine_version: "0.2.0", rules_version: 0 }),
     importMessages: () => [],
     listMessages: () => [],
   });

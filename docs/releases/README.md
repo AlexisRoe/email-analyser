@@ -25,5 +25,6 @@ the GitHub release and fails at the start if it is missing.
 6. The `release` workflow runs the build scripts on Linux and Windows (macOS is deactivated for now),
    then publishes the source archive, SBOMs, checksums and attestations with the notes file as the release text.
 
-Tags are signed (`-s`) so users can run `git verify-tag` ([BUILDING.md](../BUILDING.md)). Exception:
-`v0.1.0` was created with `gh` through the GitHub API and is not signed.
+Tags are signed (`-s`) so users can run `git verify-tag` ([BUILDING.md](../BUILDING.md)). Exceptions:
+`v0.1.0` (created with `gh` through the GitHub API) and `v0.2.0` (created without the signing
+key) are not signed.
