@@ -10,8 +10,7 @@ Emails are treated as hostile input throughout.
 ## Quick start (developers)
 
 ```bash
-mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo tools (pinned)
-just setup                   # frozen installs + git hooks
+bash scripts/first-setup.sh  # checks every tool, lists fixes, offers to run them, then verifies
 just dev                     # run the app
 just check                   # everything CI checks
 ```

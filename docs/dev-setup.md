@@ -17,6 +17,21 @@ Rust is installed through `rustup`, which reads the pinned version from `rust-to
 
 ```bash
 git clone git@github.com:AlexisRoe/email-analyser.git && cd email-analyser
+bash scripts/first-setup.sh
+```
+
+The script (macOS and Linux) checks the native build tools, mise and the pinned tools, rustup and
+the pinned toolchain, the GitHub CLI and login, git identity, npm and Rust dependencies and the git
+hooks. It lists what it found with the fix command for every gap, then shows the plan and asks
+before running it. Each step prints its exact command before it runs. The plan ends with
+`just check` and `just test`, so a finished run means the setup works. Options: `--check` only
+reports (exit code 1 if something is missing; also `just doctor`), `--yes` runs without asking.
+Things only you can do (git identity, unusual distributions) are listed separately; the script
+never changes them.
+
+The same steps by hand:
+
+```bash
 mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo-deny/vet/nextest/cyclonedx
 just setup                   # pnpm install --frozen-lockfile, cargo fetch --locked, lefthook install
 just bindings                # export TypeScript bindings from the Rust commands
