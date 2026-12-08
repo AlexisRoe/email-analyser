@@ -791,17 +791,10 @@ dependencies = [
 name = "email-analyser-app"
 version = "0.2.0"
 dependencies = [
- "auth-checks",
- "egress",
  "engine",
- "reputation",
- "secrets",
  "serde",
- "siem",
- "sources",
  "specta",
  "specta-typescript",
- "store",
  "tauri",
  "tauri-build",
  "tauri-specta",

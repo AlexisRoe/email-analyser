@@ -5,6 +5,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
 publish.workspace = true
 default-run = "email-analyser-app"
 
@@ -17,13 +18,9 @@ tauri-build = { workspace = true, features = ["isolation"] }
 
 [dependencies]
 engine.workspace = true
-sources.workspace = true
-auth-checks.workspace = true
-reputation.workspace = true
-siem.workspace = true
-store.workspace = true
-secrets.workspace = true
-egress.workspace = true
+# The other workspace crates (sources, auth-checks, reputation, siem, store, secrets, egress) are
+# still stubs. Add each one here when the app core starts calling it: declaring them earlier only
+# triggers cargo's `unused_dependencies` lint.
 
 tauri = { workspace = true, features = ["wry", "common-controls-v6", "isolation", "compression"] }
 tauri-specta.workspace = true
@@ -43,14 +40,7 @@ workspace = true
 ignored = [
   # Used only in build.rs, which `cargo machete --with-metadata` does not scan.
   "tauri-build",
-  # Scaffolding: declared for the planned app core but not called yet (the crates are stubs).
-  # Remove each entry as soon as the app core uses the crate.
-  "auth-checks",
-  "egress",
-  "reputation",
-  "secrets",
-  "siem",
-  "sources",
-  "store",
+  # Scaffolding: not called yet, but declared with the runtime features the app core will need
+  # (cargo's `unused_dependencies` lint does not flag it). Remove when the app core uses tokio.
   "tokio",
 ]

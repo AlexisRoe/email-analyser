@@ -15,13 +15,8 @@ publish = false
 [workspace.dependencies]
 # Workspace crates
 engine = { path = "crates/engine" }
-sources = { path = "crates/sources" }
-auth-checks = { path = "crates/auth-checks" }
-reputation = { path = "crates/reputation" }
-siem = { path = "crates/siem" }
-store = { path = "crates/store" }
-secrets = { path = "crates/secrets" }
-egress = { path = "crates/egress" }
+# The other crates in crates/ are stubs nobody depends on yet. Add `name = { path = "crates/name" }`
+# here when the first crate uses one: an unused entry triggers cargo's `unused_dependencies` lint.
 
 # Third-party (exact pins; bumped by Dependabot after the 7-day cooldown)
 serde = { version = "=1.0.229", features = ["derive"] }

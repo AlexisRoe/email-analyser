@@ -13,11 +13,18 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 - pre-commit only formats and lint-fixes the staged files (Biome `--write`, rustfmt) and re-stages
   them; pre-push runs `just check` plus the Rust and UI unit tests, each only when matching files
   are pushed.
+- The app core declares only the workspace crates it calls (currently `engine`); the stub crates
+  are added back when it starts using them. All crates inherit `repository` from the workspace.
+- `docs/dev-setup.md` describes how to merge several Dependabot PRs without breaking
+  `pnpm-lock.yaml`.
 
 ### Fixed
 
 - Dependabot scans the npm workspace only from the root, so each bump opens one PR that updates
   `pnpm-lock.yaml` instead of a second one for `apps/desktop` without the lockfile.
+- CI setup no longer hangs on a stalled Ubuntu mirror until the 15-minute job timeout: apt-get
+  has network timeouts, each command is capped at 90 s, and it is retried up to 3 times.
+- No more `unused_dependencies` warnings from cargo (Rust 1.100).
 
 ## [0.2.0] - 2026-12-08
 
