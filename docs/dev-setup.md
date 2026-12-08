@@ -81,3 +81,6 @@ use `just engine-test` and `just analyse`.
   Pull requests start from `main`'s cache and cannot write to it. Release builds use no cache.
 - Linux and Windows regressions show up in the nightly run, not on the pull request. Run the
   `ci` workflow manually (workflow dispatch) on a branch to test those platforms before merging.
+- Workflows reference the setup action as `$/.github/actions/setup` (always the commit being
+  run). Semgrep's mutable-action-tag rule does not know this syntax, so those lines carry a
+  `nosemgrep` comment for that one rule; third-party actions stay pinned by full SHA.

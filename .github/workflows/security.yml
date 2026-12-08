@@ -75,7 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/actions/setup
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
           tools: just cargo-deny github:mozilla/cargo-vet
           linux-deps: "false"
@@ -94,7 +94,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: $/.github/actions/setup
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
           tools: gitleaks
           linux-deps: "false"

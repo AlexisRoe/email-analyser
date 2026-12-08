@@ -32,7 +32,7 @@ jobs:
         with:
           persist-credentials: false
       # No caches in release builds (cache poisoning).
-      - uses: $/.github/actions/setup
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
           tools: node pnpm just
           linux-extra-packages: rpm
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/actions/setup
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
           tools: just github:CycloneDX/cyclonedx-rust-cargo
           linux-deps: "false"
