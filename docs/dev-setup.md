@@ -37,7 +37,7 @@ not already contain it.
 The same steps by hand:
 
 ```bash
-mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo-deny/vet/nextest/cyclonedx
+mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo-deny/vet/nextest/llvm-cov/cyclonedx
 just setup                   # pnpm install --frozen-lockfile, cargo fetch --locked, lefthook install
 just bindings                # export TypeScript bindings from the Rust commands
 ```
@@ -51,6 +51,7 @@ just bindings                # export TypeScript bindings from the Rust commands
 | `just engine-test` | `cargo nextest run -p engine` + insta snapshots | engine work |
 | `just analyse <file.eml>` | prints the engine report as JSON | exploring samples |
 | `just test` | all Rust and UI unit tests | before committing |
+| `just coverage` | the same tests with coverage; fails below the thresholds | before pushing tests or code |
 | `just e2e` | Playwright (WebKit + Chromium) against mocked IPC | UI flows |
 | `just check` | Biome, tsc, rustfmt, clippy `-D warnings`, cargo-deny, engine dep check, bindings drift, gitleaks | before every push (pre-push hook) |
 | `just vet` | cargo-vet audits | after dependency changes |
@@ -65,6 +66,29 @@ just bindings                # export TypeScript bindings from the Rust commands
 4. Every new IPC command must be listed in `src-tauri/build.rs` **and** granted in
    `src-tauri/capabilities/main.json` **and** allowed in `isolation/index.js`; otherwise it is denied.
 5. `unsafe` is forbidden in all our crates; panicking constructs are linted.
+
+## Coverage thresholds
+
+`just coverage` (CI: the macOS test job) fails when coverage drops below these values:
+
+| Scope | Tool | Threshold | Where it is set |
+| --- | --- | --- | --- |
+| Rust workspace (without `src-tauri`) | `cargo llvm-cov` | 63 % lines | `justfile`, `coverage` recipe |
+| `crates/engine` | `cargo llvm-cov report` | 81 % lines | `justfile`, `coverage` recipe |
+| Frontend (`apps/desktop/src`) | Vitest, v8 | 9 % lines and statements, 8 % functions, 0 % branches | `apps/desktop/vitest.config.ts` |
+| `apps/desktop/src/sandbox/` | Vitest, v8 | 100 % of everything | `apps/desktop/vitest.config.ts` |
+
+- The thresholds start just below the coverage measured when they were added; most code is
+  still a stub. Raise them as tests come in, never lower them to make a change pass.
+- To raise them: run `just coverage`, read the totals (Rust: the `TOTAL` lines; frontend:
+  "Coverage summary"), and set each threshold to the measured value rounded down to a whole
+  number. Change it in the same pull request that added the tests.
+- The engine stays stricter than the rest; target 90 %. The email iframe (`src/sandbox/`) is a
+  security boundary and stays at 100 %.
+- Not counted: the Tauri shell (`src-tauri`, its tests still run), the generated IPC
+  bindings, the IPC mocks, `main.tsx` and the test files.
+- HTML reports: `cargo llvm-cov report --html` (`target/llvm-cov/html/`) and
+  `apps/desktop/coverage/`.
 
 ## Adding dependencies
 
@@ -107,6 +131,8 @@ use `just engine-test` and `just analyse`.
 - CodeQL Rust (the slowest scan, ~7 min) runs on pull requests only when `*.rs`, `Cargo.toml`,
   `Cargo.lock`, `rust-toolchain.toml` or `security.yml` changed; it always runs on `main`,
   nightly and dispatch. When skipped, the `codeql (rust)` check still reports success.
+- On macOS the test job runs `just coverage` (one instrumented build, in
+  `target/llvm-cov-target/`) instead of `just test`; the nightly Linux and Windows runs use `just test`.
 - CI builds use `line-tables-only` debug info (backtraces keep file:line) for faster compiles.
 - Releases: see [`releases/README.md`](releases/README.md); every tag needs its notes file and a
   [`CHANGELOG.md`](../CHANGELOG.md) entry.

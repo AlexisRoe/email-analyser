@@ -62,6 +62,12 @@ test:
     cargo nextest run --locked --workspace
     cd {{desktop}} && pnpm test
 
+# All tests with coverage; fails below the thresholds (raise them as coverage grows, see docs/dev-setup.md)
+coverage:
+    cargo llvm-cov nextest --locked --workspace --ignore-filename-regex src-tauri --fail-under-lines 63
+    cargo llvm-cov report --package engine --fail-under-lines 81
+    cd {{desktop}} && pnpm coverage
+
 # UI tests in WebKit/Chromium with mocked IPC (needs `pnpm exec playwright install` once)
 e2e:
     cd {{desktop}} && pnpm e2e

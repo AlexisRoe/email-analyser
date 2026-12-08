@@ -56,9 +56,15 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
-          tools: node pnpm just github:nextest-rs/nextest
+          tools: node pnpm just github:nextest-rs/nextest github:taiki-e/cargo-llvm-cov
       - run: just setup
-      - run: just test
+      # macOS (pull requests, main) runs the tests once, instrumented, and enforces the coverage
+      # thresholds. Linux and Windows (nightly) run the plain tests.
+      - name: Tests
+        env:
+          RECIPE: ${{ runner.os == 'macOS' && 'coverage' || 'test' }}
+        shell: bash
+        run: just "$RECIPE"
 
   build:
     name: build script (${{ matrix.os }})
