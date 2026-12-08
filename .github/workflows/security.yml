@@ -28,8 +28,37 @@ jobs:
       - name: Semgrep (pinned version, community rules)
         run: pipx run semgrep==1.187.0 scan --error --metrics=off --config p/default --config p/rust --config p/typescript --config p/react --config p/secrets
 
+  changes:
+    # CodeQL Rust takes ~7 min. On pull requests it runs only when Rust code, the Rust
+    # toolchain/dependencies or this workflow changed; on main, nightly and dispatch always.
+    name: detect Rust changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      rust: ${{ steps.diff.outputs.rust }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the PR merge commit and its first parent (the base branch tip)
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          elif changed="$(git diff --name-only HEAD^1 HEAD)" && printf '%s\n' "$changed" \
+              | grep -qE '\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.github/workflows/security\.yml$'; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rust=false" >> "$GITHUB_OUTPUT"
+          fi
+
   codeql:
     name: codeql (${{ matrix.language }})
+    needs: [changes]
     strategy:
       fail-fast: false
       matrix:
@@ -38,16 +67,24 @@ jobs:
     permissions:
       contents: read
       security-events: write # upload CodeQL results to code scanning
+    # The job always runs (so the check passes when skipped); only its steps are skipped.
+    env:
+      RUN: ${{ matrix.language != 'rust' || needs.changes.outputs.rust == 'true' }}
     steps:
+      - if: env.RUN != 'true'
+        run: echo "No Rust changes in this pull request; CodeQL Rust runs on main and nightly."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.RUN == 'true'
         with:
           persist-credentials: false
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: env.RUN == 'true'
         with:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-extended
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: env.RUN == 'true'
         with:
           category: /language:${{ matrix.language }}
 

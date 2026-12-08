@@ -20,6 +20,9 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
+  # Keep file:line in backtraces, drop full debug info: faster compiles, smaller caches.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_TEST_DEBUG: line-tables-only
 
 jobs:
   check:
@@ -59,7 +62,6 @@ jobs:
 
   build:
     name: build script (${{ matrix.os }})
-    needs: [check]
     strategy:
       fail-fast: false
       matrix:

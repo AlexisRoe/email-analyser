@@ -84,3 +84,7 @@ use `just engine-test` and `just analyse`.
 - Workflows reference the setup action as `$/.github/actions/setup` (always the commit being
   run). Semgrep's mutable-action-tag rule does not know this syntax, so those lines carry a
   `nosemgrep` comment for that one rule; third-party actions stay pinned by full SHA.
+- CodeQL Rust (the slowest scan, ~7 min) runs on pull requests only when `*.rs`, `Cargo.toml`,
+  `Cargo.lock`, `rust-toolchain.toml` or `security.yml` changed; it always runs on `main`,
+  nightly and dispatch. When skipped, the `codeql (rust)` check still reports success.
+- CI builds use `line-tables-only` debug info (backtraces keep file:line) for faster compiles.
