@@ -31,6 +31,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Release notes exist (docs/releases/<tag>.md)
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test -f "docs/releases/${TAG}.md" || { echo "::error::docs/releases/${TAG}.md is missing"; exit 1; }
       # No caches in release builds (cache poisoning).
       - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         with:
@@ -107,4 +112,4 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" release/* --verify-tag --title "$TAG" \
-            --notes "Build from source (docs/BUILDING.md). Verify the tag first with git verify-tag $TAG"
+            --notes-file "docs/releases/${TAG}.md"

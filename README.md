@@ -29,4 +29,4 @@ See [`docs/dev-setup.md`](docs/dev-setup.md). End users: [`docs/BUILDING.md`](do
 
 Architecture: [`concept/`](concept/), decisions: [`docs/adr/`](docs/adr/),
 threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md),
-security policy: [`SECURITY.md`](SECURITY.md).
+security policy: [`SECURITY.md`](SECURITY.md), changes: [`CHANGELOG.md`](CHANGELOG.md).
