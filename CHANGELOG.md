@@ -14,6 +14,11 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
   them; pre-push runs `just check` plus the Rust and UI unit tests, each only when matching files
   are pushed.
 
+### Fixed
+
+- Dependabot scans the npm workspace only from the root, so each bump opens one PR that updates
+  `pnpm-lock.yaml` instead of a second one for `apps/desktop` without the lockfile.
+
 ## [0.2.0] - 2026-12-08
 
 Tooling release: no app changes. Coverage thresholds, first-setup script, unused-dependency check,
