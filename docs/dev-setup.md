@@ -185,6 +185,14 @@ use `just engine-test` and `just analyse`.
   Repository settings: Dependabot **alerts** and **security updates** are on; security updates
   skip the cooldown. If pnpm refuses a security fix younger than 7 days, add its exact versions
   to `minimumReleaseAgeExclude` with the advisory ID. `mise.toml` tools are bumped by hand.
+- Merging several Dependabot PRs: merge **one at a time** and wait until CI on `main` is green
+  before the next. Each npm PR regenerates `pnpm-lock.yaml` against the `main` it was opened
+  on; git can merge two of them without a conflict and still produce a lockfile that
+  `pnpm install --frozen-lockfile` rejects (`ERR_PNPM_LOCKFILE_MISSING_DEPENDENCY`). CI on `main`
+  catches that, but a newer push cancels the running check, so merging quickly in a row hides
+  it. If the remaining PRs then fail or conflict, comment `@dependabot rebase` on them instead of
+  using "Update branch", which merges the lockfile textually again. To repair a broken lockfile:
+  `pnpm install --no-frozen-lockfile`, check the diff only touches resolution entries, commit.
 - CI builds use `line-tables-only` debug info (backtraces keep file:line) for faster compiles.
 - Releases: see [`releases/README.md`](releases/README.md); every tag needs its notes file and a
   [`CHANGELOG.md`](../CHANGELOG.md) entry.
