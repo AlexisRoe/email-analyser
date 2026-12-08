@@ -4,6 +4,22 @@ packages:
 # Supply chain: a new package version must be public for 7 days (minutes) before it can be
 # installed. Gives the ecosystem time to spot and yank compromised releases.
 minimumReleaseAge: 10080
+# Deliberate exceptions to the waiting period, each pinned to one version with a reason. Remove the
+# entry once the version is older than 7 days.
+# - Biome 2.6.10 (published 2026-12-03): maintainer-approved early bump for v0.2.0. The CLI
+#   ships as per-platform packages, each listed with the exact version.
+minimumReleaseAgeExclude:
+  - "@biomejs/biome@2.6.10"
+  - "@biomejs/cli-linux-x64@2.6.10"
+  - "@biomejs/cli-win32-x64@2.6.10"
+  - "@biomejs/cli-darwin-x64@2.6.10"
+  - "@biomejs/cli-android-x64@2.6.10"
+  - "@biomejs/cli-linux-arm64@2.6.10"
+  - "@biomejs/cli-win32-arm64@2.6.10"
+  - "@biomejs/cli-darwin-arm64@2.6.10"
+  - "@biomejs/cli-android-arm64@2.6.10"
+  - "@biomejs/cli-linux-x64-musl@2.6.10"
+  - "@biomejs/cli-linux-arm64-musl@2.6.10"
 
 # Transitive dependencies may only come from the registry (no git URLs or tarballs).
 blockExoticSubdeps: true
