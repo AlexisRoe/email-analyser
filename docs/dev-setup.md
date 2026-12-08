@@ -69,7 +69,8 @@ just bindings                # export TypeScript bindings from the Rust commands
 
 ## Coverage thresholds
 
-`just coverage` (CI: the macOS test job) fails when coverage drops below these values:
+`just coverage` (CI: the macOS test job, **deactivated for now**, so run it locally) fails when
+coverage drops below these values:
 
 | Scope | Tool | Threshold | Where it is set |
 | --- | --- | --- | --- |
@@ -123,8 +124,13 @@ use `just engine-test` and `just analyse`.
 
 | Event | Lints and checks (`ci / check`, `security`) | Tests and build scripts |
 |---|---|---|
-| Pull request, push to `main` | Linux | macOS |
+| Pull request, push to `main` | Linux | ~~macOS~~ none (macOS deactivated for now) |
 | Nightly (and manual dispatch) | Linux | Linux, Windows |
+
+- **macOS is deactivated for now** in `ci` (test and build script jobs, via an `if:` marked
+  `macOS off`) and in `release` (the matrix entry is commented out). Until it is back, pull
+  requests get no test, coverage or build-script run: run `just test` / `just coverage`
+  locally, and dispatch `ci` on the branch for Linux and Windows.
 
 - Every job uses `.github/actions/setup`, which installs only the mise tools that job needs.
   Cargo tools come as prebuilt binaries from each project's own GitHub release, checked
