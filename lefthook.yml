@@ -1,4 +1,8 @@
-# Git hooks. Installed by `just setup` (pnpm exec lefthook install).
+# Git hooks. Installed by the root `prepare` script on `pnpm install` (not in CI), see
+# scripts/git-hooks.mjs. Each command runs only when matching files are staged (pre-commit) or
+# pushed (pre-push), so a docs-only change stays fast. Skip one command for a single run with
+# e.g. `LEFTHOOK_EXCLUDE=clippy git commit`; `--no-verify` is for emergencies only (CI still
+# runs everything). Table and timings: docs/dev-setup.md#git-hooks.
 pre-commit:
   parallel: true
   commands:
@@ -6,13 +10,36 @@ pre-commit:
       root: apps/desktop/
       glob: "*.{ts,tsx,js,json,css}"
       run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    typecheck:
+      root: apps/desktop/
+      glob: "*.{ts,tsx}"
+      run: pnpm typecheck
     rustfmt:
       glob: "*.rs"
       run: cargo fmt --all --check
+    clippy:
+      glob: "*.rs"
+      run: cargo clippy --locked --workspace --all-targets -- -D warnings
     gitleaks:
       run: gitleaks git --staged --no-banner --redact .
 
 pre-push:
+  parallel: true
   commands:
     check:
       run: just check
+    test-rust:
+      glob:
+        - "*.rs"
+        - "*.snap"
+        - "Cargo.toml"
+        - "*/Cargo.toml"
+        - "Cargo.lock"
+        - "rust-toolchain.toml"
+        - "testdata/*"
+      run: just test-rust
+    test-ui:
+      glob:
+        - "apps/desktop/*.{ts,tsx,js,json,css}"
+        - "pnpm-lock.yaml"
+      run: just test-ui

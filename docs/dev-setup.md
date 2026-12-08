@@ -38,7 +38,7 @@ The same steps by hand:
 
 ```bash
 mise trust && mise install   # Node, pnpm, just, gitleaks, zizmor, cargo-deny/vet/nextest/llvm-cov/cyclonedx/machete/auditable
-just setup                   # pnpm install --frozen-lockfile, cargo fetch --locked, lefthook install
+just setup                   # pnpm install --frozen-lockfile (also installs the git hooks), cargo fetch --locked
 just bindings                # export TypeScript bindings from the Rust commands
 ```
 
@@ -50,12 +50,35 @@ just bindings                # export TypeScript bindings from the Rust commands
 | `just ui` | Vite in the browser with typed `mockCommands` fixtures (`src/ipc/mocks.ts`) | pure UI work |
 | `just engine-test` | `cargo nextest run -p engine` + insta snapshots | engine work |
 | `just analyse <file.eml>` | prints the engine report as JSON | exploring samples |
-| `just test` | all Rust and UI unit tests | before committing |
+| `just test` | all Rust and UI unit tests (`just test-rust`, `just test-ui`) | before committing (pre-push hook) |
 | `just coverage` | the same tests with coverage; fails below the thresholds | before pushing tests or code |
 | `just e2e` | Playwright (WebKit + Chromium) against mocked IPC | UI flows |
-| `just check` | Biome, tsc, rustfmt, clippy `-D warnings`, cargo-deny, unused deps (cargo-machete), engine dep check, bindings drift, gitleaks | before every push (pre-push hook) |
+| `just check` | hook check (warning only), Biome, tsc, rustfmt, clippy `-D warnings`, cargo-deny, unused deps (cargo-machete), engine dep check, bindings drift, gitleaks | before every push (pre-push hook) |
 | `just vet` | cargo-vet audits | after dependency changes |
 | `just fuzz` | cargo-fuzz on `engine::analyse` for 10 min (nightly) | after parser/sanitiser changes |
+
+## Git hooks
+
+`pnpm install` installs the git hooks ([lefthook](https://lefthook.dev), `lefthook.yml`) through
+the root `prepare` script (`scripts/git-hooks.mjs`); in CI (`CI=true`) it skips them. `just check`
+prints a warning when they are missing, and `just doctor` lists them. Each command runs only when
+matching files are staged or pushed, and the commands of one hook run in parallel.
+
+| Hook | Command | Runs when | Typical time (warm cache) |
+| --- | --- | --- | --- |
+| pre-commit | Biome (staged files) | `apps/desktop/**/*.{ts,tsx,js,json,css}` staged | < 1 s |
+| pre-commit | `tsc --noEmit` | `apps/desktop/**/*.{ts,tsx}` staged | ~1 s |
+| pre-commit | `cargo fmt --check` | `*.rs` staged | < 1 s |
+| pre-commit | clippy `-D warnings` | `*.rs` staged | ~1 s |
+| pre-commit | gitleaks (staged changes) | always | < 1 s |
+| pre-push | `just check` | always | slower: cargo-deny, machete, bindings |
+| pre-push | `just test-rust` (nextest) | `*.rs`, `*.snap`, `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `testdata/**` pushed | depends on the change |
+| pre-push | `just test-ui` (Vitest) | `apps/desktop/**/*.{ts,tsx,js,json,css}` or `pnpm-lock.yaml` pushed | a few seconds |
+
+To skip a single command once, use `LEFTHOOK_EXCLUDE=clippy git commit …` (comma-separated
+command names from `lefthook.yml`: `biome`, `typecheck`, `rustfmt`, `clippy`, `gitleaks`, `check`,
+`test-rust`, `test-ui`). `git commit/push --no-verify` skips all hooks and is
+for emergencies only: CI still runs everything, so the problem shows up on the pull request.
 
 ## Rules the tooling enforces
 

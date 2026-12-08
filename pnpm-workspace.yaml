@@ -30,7 +30,8 @@ trustPolicy: no-downgrade
 
 # pnpm 10 runs no dependency install scripts unless listed in onlyBuiltDependencies (empty).
 # Scripts we know about and deliberately skip are listed here so they don't show up as
-# pending approvals (lefthook: hooks are installed explicitly by `just setup`).
+# pending approvals (lefthook: the root `prepare` script installs the hooks instead,
+# see scripts/git-hooks.mjs).
 # Note: strictDepBuilds is not used because pnpm 10.34 also fails on ignored packages.
 onlyBuiltDependencies: []
 ignoredBuiltDependencies:
