@@ -16,7 +16,7 @@ doctor:
 setup:
     pnpm install --frozen-lockfile
     cargo fetch --locked
-    pnpm exec lefthook install
+    pnpm run prepare
 
 # Regenerate the TypeScript IPC bindings from the Rust commands
 bindings:
@@ -44,7 +44,7 @@ ios-sim:
     @echo "iPadOS is not set up yet: run 'pnpm tauri ios init' in {{desktop}} first." && exit 1
 
 # Everything that must pass before a push (also the pre-push hook and CI)
-check: lint typecheck rust-lint deny unused-deps check-engine-deps check-bindings secrets-scan
+check: check-hooks lint typecheck rust-lint deny unused-deps check-engine-deps check-bindings secrets-scan
 
 # Formatting and lints (TypeScript + Rust)
 lint:
@@ -58,8 +58,12 @@ rust-lint:
     cargo clippy --locked --workspace --all-targets -- -D warnings
 
 # All tests (Rust + UI unit tests)
-test:
+test: test-rust test-ui
+
+test-rust:
     cargo nextest run --locked --workspace
+
+test-ui:
     cd {{desktop}} && pnpm test
 
 # All tests with coverage; fails below the thresholds (raise them as coverage grows, see docs/dev-setup.md)
@@ -93,6 +97,10 @@ check-engine-deps:
 # Concept rule 1: committed bindings must match a fresh export
 check-bindings:
     bash scripts/check-bindings.sh
+
+# Warn (never fail) when the git hooks are not installed; silent in CI
+check-hooks:
+    node scripts/git-hooks.mjs check
 
 # Secret scan of the working tree
 secrets-scan:
