@@ -88,3 +88,4 @@ use `just engine-test` and `just analyse`.
   `Cargo.lock`, `rust-toolchain.toml` or `security.yml` changed; it always runs on `main`,
   nightly and dispatch. When skipped, the `codeql (rust)` check still reports success.
 - CI builds use `line-tables-only` debug info (backtraces keep file:line) for faster compiles.
+- Releases: see [`releases/README.md`](releases/README.md); every tag needs its notes file.
