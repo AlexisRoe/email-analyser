@@ -27,7 +27,12 @@ before running it. Each step prints its exact command before it runs. The plan e
 `just check` and `just test`, so a finished run means the setup works. Options: `--check` only
 reports (exit code 1 if something is missing; also `just doctor`), `--yes` runs without asking.
 Things only you can do (git identity, unusual distributions) are listed separately; the script
-never changes them.
+never changes them. To check whether mise and cargo work in a new terminal, the script starts your
+`$SHELL` once as a login, interactive shell with a clean environment and reads what it sees. This
+works no matter which startup file sets them up, and the environment of an IDE or agent running
+the script does not affect the result. If the shell does not start within 5 s, it falls back to
+searching the usual startup files. The fix only appends the activation line if your profile does
+not already contain it.
 
 The same steps by hand:
 

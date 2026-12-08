@@ -98,8 +98,74 @@ in_rc() {
   local dir="$HOME"
   [[ "$shell_name" == zsh ]] && dir="${ZDOTDIR:-$HOME}"
   for f in "${RC_ALL[@]}"; do grep -qs -- "$1" "$dir/$f" && return 0; done
+  if [[ "$shell_name" == fish ]]; then
+    for f in "$HOME"/.config/fish/conf.d/*.fish; do grep -qs -- "$1" "$f" && return 0; done
+  fi
   return 1
 }
+
+# Ask the user's shell what a new terminal sees, instead of guessing from startup files: setups
+# sourced from other files, oh-my-zsh custom/, fish conf.d, or shims added by /etc/zprofile or
+# Homebrew are all found this way. The shell starts as login + interactive with a clean
+# environment, so this script's own PATH (or an IDE's or agent's) does not leak into the answer.
+# Sets PROBE_OK=1 and PROBE_MISE_SHELL, PROBE_CARGO, PROBE_NODE, PROBE_PATH; otherwise PROBE_OK=0
+# and PROBE_FAIL says why, and the callers fall back to searching the startup files.
+PROBE_OK=0 PROBE_FAIL='' PROBE_MISE_SHELL='' PROBE_CARGO='' PROBE_NODE='' PROBE_PATH=''
+PROBE_TIMEOUT=5 # seconds; slow prompts and plugin managers exist
+probe_shell() {
+  local shell_path="${SHELL:-}" script out pid i line
+  case "$shell_name" in
+    zsh | bash)
+      # shellcheck disable=SC2016 # expanded by the probed shell
+      script='printf "__probe__ %s=%s\n" MISE_SHELL "${MISE_SHELL:-}" CARGO "$(command -v cargo)" NODE "$(command -v node)" PATH "$PATH"'
+      ;;
+    fish)
+      # shellcheck disable=SC2016 # expanded by the probed shell
+      script='set -l c (command -v cargo); set -l n (command -v node); printf "__probe__ %s=%s\n" MISE_SHELL "$MISE_SHELL" CARGO "$c" NODE "$n" PATH (string join : $PATH)'
+      ;;
+    *) PROBE_FAIL="unknown shell $shell_name" && return 1 ;;
+  esac
+  [[ -x "$shell_path" ]] || { PROBE_FAIL="\$SHELL ($shell_path) is not executable" && return 1; }
+
+  local env_args=("HOME=$HOME" "SHELL=$shell_path" "TERM=${TERM:-dumb}"
+    "PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin")
+  [[ -n "${USER:-}" ]] && env_args+=("USER=$USER" "LOGNAME=${LOGNAME:-$USER}")
+  [[ -n "${LANG:-}" ]] && env_args+=("LANG=$LANG")
+  [[ -n "${ZDOTDIR:-}" ]] && env_args+=("ZDOTDIR=$ZDOTDIR")
+
+  out="$(mktemp)" || { PROBE_FAIL="mktemp failed" && return 1; }
+  env -i "${env_args[@]}" "$shell_path" -ilc "$script" </dev/null >"$out" 2>/dev/null &
+  pid=$!
+  for ((i = 0; i < PROBE_TIMEOUT * 10; i++)); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -KILL "$pid" 2>/dev/null # interactive shells ignore SIGTERM
+    { wait "$pid"; } 2>/dev/null
+    rm -f "$out"
+    PROBE_FAIL="$shell_name did not start within ${PROBE_TIMEOUT} s"
+    return 1
+  fi
+  { wait "$pid"; } 2>/dev/null
+  # Startup files may print banners; only lines with the marker count.
+  while IFS= read -r line; do
+    case "$line" in
+      *"__probe__ MISE_SHELL="*) PROBE_MISE_SHELL="${line#*__probe__ MISE_SHELL=}" ;;
+      *"__probe__ CARGO="*) PROBE_CARGO="${line#*__probe__ CARGO=}" ;;
+      *"__probe__ NODE="*) PROBE_NODE="${line#*__probe__ NODE=}" ;;
+      *"__probe__ PATH="*) PROBE_PATH="${line#*__probe__ PATH=}" ;;
+    esac
+  done <"$out"
+  rm -f "$out"
+  [[ -n "$PROBE_PATH" ]] || { PROBE_FAIL="$shell_name -ilc printed nothing" && return 1; }
+  PROBE_OK=1
+}
+probe_shell
+
+# append_once FILE PATTERN LINE: command that appends LINE to FILE unless FILE already contains
+# PATTERN, so running the fix (or this script) twice never adds it twice. Valid in sh and fish.
+append_once() { printf "grep -qs '%s' %s || echo '%s' >> %s" "$2" "$1" "$3" "$1"; }
 has_brew=0
 command -v brew >/dev/null 2>&1 && has_brew=1
 
@@ -161,21 +227,41 @@ else
 fi
 
 # Activation makes the pinned tools available in every new terminal in this repo.
-if [[ -n "${MISE_SHELL:-}" || ":$ORIG_PATH:" == *"/mise/shims:"* ]]; then
-  ok "mise active in your shell" "${MISE_SHELL:-shims}"
-elif in_rc 'mise activate'; then
-  ok "mise active in your shell" "set up in your shell profile (applies to new terminals)"
-elif [[ "$shell_name" == fish ]]; then
-  missing "mise active in your shell" "not activated in $RC_FILE" \
-    "Activate mise in $RC_FILE (takes effect in new terminals)" \
-    "mkdir -p ~/.config/fish && echo '$mise_cmd activate fish | source' >> $RC_FILE"
-elif [[ -n "$RC_FILE" ]]; then
-  missing "mise active in your shell" "not activated in $RC_FILE" \
-    "Activate mise in $RC_FILE (takes effect in new terminals)" \
-    "echo 'eval \"\$($mise_cmd activate $shell_name)\"' >> $RC_FILE"
+mise_how=''
+if [[ $PROBE_OK -eq 1 ]]; then
+  if [[ -n "$PROBE_MISE_SHELL" ]]; then
+    mise_how="$shell_name (mise activate)"
+  elif [[ ":$PROBE_PATH:" == *"/mise/shims:"* ]]; then
+    mise_how="$shell_name (shims)"
+  elif [[ "$PROBE_NODE" == */mise/installs/* || "$PROBE_NODE" == */mise/shims/* ]]; then
+    mise_how="$shell_name (node from mise: $PROBE_NODE)"
+  fi
 else
+  # Fallback: this process's environment, then the startup files.
+  if [[ -n "${MISE_SHELL:-}" || ":$ORIG_PATH:" == *"/mise/shims:"* ]]; then
+    mise_how="${MISE_SHELL:-shims} (this terminal; $PROBE_FAIL)"
+  elif in_rc 'mise activate'; then
+    mise_how="found in your shell profile ($PROBE_FAIL)"
+  fi
+fi
+if [[ "$shell_name" == fish ]]; then
+  mise_fix="mkdir -p ~/.config/fish; $(append_once "$RC_FILE" 'mise activate' "$mise_cmd activate fish | source")"
+else
+  mise_fix="$(append_once "$RC_FILE" 'mise activate' "eval \"\$($mise_cmd activate $shell_name)\"")"
+fi
+if [[ -n "$mise_how" ]]; then
+  ok "mise active in your shell" "$mise_how"
+elif [[ -z "$RC_FILE" ]]; then
   manual "mise active in your shell" "unknown shell $shell_name" \
     "see https://mise.jdx.dev/getting-started.html#activate-mise"
+elif in_rc 'mise activate'; then
+  # The line exists but does not work (e.g. mise is not on PATH yet where it runs); appending
+  # another one would not help.
+  manual "mise active in your shell" "'mise activate' is in your shell profile, but a new $shell_name does not run it" \
+    "check that line; mise must be on PATH before it (or use the full path: ${mise_path:-~/.local/bin/mise})"
+else
+  missing "mise active in your shell" "a new $shell_name does not activate mise" \
+    "Activate mise in $RC_FILE (takes effect in new terminals)" "$mise_fix"
 fi
 
 # mise's pipx backend (zizmor) runs through uv or pipx.
@@ -232,9 +318,35 @@ toolchain_cmd="rustup toolchain install $want_rust --profile minimal --component
 rust_ok=0
 if command -v rustup >/dev/null 2>&1; then
   ok "rustup" "$(rustup --version 2>/dev/null | awk '{print $2}')  ($(command -v rustup))"
-  on_path "$(dirname "$(command -v rustup)")" || in_rc '.cargo' ||
-    manual "cargo on your PATH" "$(dirname "$(command -v rustup)") is not on PATH" \
-      "add '. \"\$HOME/.cargo/env\"' to $RC_FILE"
+  rustup_dir="$(dirname "$(command -v rustup)")"
+  if [[ -z "$RC_FILE" ]]; then
+    cargo_fix="add $rustup_dir to PATH in your shell profile"
+  elif [[ ! -f "$HOME/.cargo/env" ]]; then
+    cargo_fix="add $rustup_dir to PATH in $RC_FILE"
+  elif [[ "$shell_name" == fish ]]; then
+    # shellcheck disable=SC2016 # expanded by the shell that reads the rc file
+    cargo_fix="$(append_once "$RC_FILE" '.cargo/env' 'source "$HOME/.cargo/env.fish"')"
+  else
+    # shellcheck disable=SC2016 # expanded by the shell that reads the rc file
+    cargo_fix="$(append_once "$RC_FILE" '.cargo/env' '. "$HOME/.cargo/env"')"
+  fi
+  if [[ $PROBE_OK -eq 1 ]]; then
+    if [[ -z "$PROBE_CARGO" ]]; then
+      manual "cargo on your PATH" "a new $shell_name does not find cargo" "$cargo_fix"
+    elif [[ "$(dirname "$PROBE_CARGO")" == "$rustup_dir" || "$PROBE_CARGO" == */.cargo/bin/cargo ||
+      (-L "$PROBE_CARGO" && "$(readlink "$PROBE_CARGO")" == *rustup*) ]]; then
+      ok "cargo on your PATH" "$shell_name ($PROBE_CARGO)"
+    else
+      manual "cargo on your PATH" "a new $shell_name uses $PROBE_CARGO, not rustup's" \
+        "put $rustup_dir before $(dirname "$PROBE_CARGO") on PATH in ${RC_FILE:-your shell profile}"
+    fi
+  elif on_path "$rustup_dir"; then
+    ok "cargo on your PATH" "$rustup_dir (this terminal; $PROBE_FAIL)"
+  elif in_rc '.cargo'; then
+    ok "cargo on your PATH" "found in your shell profile ($PROBE_FAIL)"
+  else
+    manual "cargo on your PATH" "$rustup_dir is not on PATH" "$cargo_fix"
+  fi
   if rustup toolchain list 2>/dev/null | grep -q "^${want_rust}-"; then
     installed="$(rustup component list --toolchain "$want_rust" --installed 2>/dev/null)"
     if [[ "$installed" == *rustfmt* && "$installed" == *clippy* ]]; then
