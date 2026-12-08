@@ -435,7 +435,7 @@ hooks_dir="$(git rev-parse --git-path hooks)"
 if grep -qs lefthook "$hooks_dir/pre-commit" && grep -qs lefthook "$hooks_dir/pre-push"; then
   ok "git hooks (lefthook)" "pre-commit, pre-push"
 else
-  missing "git hooks (lefthook)" "not installed" "Install the git hooks (lint on commit, just check and tests on push)" \
+  missing "git hooks (lefthook)" "not installed" "Install the git hooks (format + lint on commit, just check and tests on push)" \
     "mise exec -- pnpm exec lefthook install"
 fi
 

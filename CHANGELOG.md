@@ -10,8 +10,9 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 - Git hooks install themselves on `pnpm install` (root `prepare` script, skipped in CI); `just check`
   warns when they are missing.
-- pre-commit also runs `tsc` and clippy; pre-push also runs the Rust and UI unit tests. Each
-  command only runs when matching files are staged or pushed.
+- pre-commit only formats and lint-fixes the staged files (Biome `--write`, rustfmt) and re-stages
+  them; pre-push runs `just check` plus the Rust and UI unit tests, each only when matching files
+  are pushed.
 
 ## [0.2.0] - 2026-12-08
 

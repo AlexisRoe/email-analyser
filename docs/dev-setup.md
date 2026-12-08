@@ -64,21 +64,25 @@ the root `prepare` script (`scripts/git-hooks.mjs`); in CI (`CI=true`) it skips 
 prints a warning when they are missing, and `just doctor` lists them. Each command runs only when
 matching files are staged or pushed, and the commands of one hook run in parallel.
 
+Commits stay fast: pre-commit only formats the staged files, applies safe lint fixes and stages
+the result. A lint error that cannot be fixed automatically rejects the commit. Everything that
+needs the whole project (tsc, clippy, cargo-deny, tests) runs on pre-push.
+
 | Hook | Command | Runs when | Typical time (warm cache) |
 | --- | --- | --- | --- |
-| pre-commit | Biome (staged files) | `apps/desktop/**/*.{ts,tsx,js,json,css}` staged | < 1 s |
-| pre-commit | `tsc --noEmit` | `apps/desktop/**/*.{ts,tsx}` staged | ~1 s |
-| pre-commit | `cargo fmt --check` | `*.rs` staged | < 1 s |
-| pre-commit | clippy `-D warnings` | `*.rs` staged | ~1 s |
+| pre-commit | `biome check --write` (staged files, fixes re-staged) | `apps/desktop/**/*.{ts,tsx,js,json,css}` staged | < 1 s |
+| pre-commit | `rustfmt` (staged files, fixes re-staged) | `*.rs` staged | < 1 s |
 | pre-commit | gitleaks (staged changes) | always | < 1 s |
-| pre-push | `just check` | always | slower: cargo-deny, machete, bindings |
+| pre-push | `just check` (Biome, tsc, rustfmt, clippy, cargo-deny, machete, bindings, gitleaks) | always | ~10 s to ~1 min (cargo-deny refreshes the advisory DB) |
 | pre-push | `just test-rust` (nextest) | `*.rs`, `*.snap`, `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `testdata/**` pushed | depends on the change |
 | pre-push | `just test-ui` (Vitest) | `apps/desktop/**/*.{ts,tsx,js,json,css}` or `pnpm-lock.yaml` pushed | a few seconds |
 
-To skip a single command once, use `LEFTHOOK_EXCLUDE=clippy git commit …` (comma-separated
-command names from `lefthook.yml`: `biome`, `typecheck`, `rustfmt`, `clippy`, `gitleaks`, `check`,
-`test-rust`, `test-ui`). `git commit/push --no-verify` skips all hooks and is
-for emergencies only: CI still runs everything, so the problem shows up on the pull request.
+Pushed files are the commits not yet on the branch's upstream, or on a new branch the changes
+against `origin/main`.
+
+To skip a single command once, use `LEFTHOOK_EXCLUDE=test-rust git push …` (comma-separated
+command names from `lefthook.yml`: `biome`, `rustfmt`, `gitleaks`, `check`, `test-rust`, `test-ui`).
+`git commit/push --no-verify` skips all hooks and is for emergencies only: CI still runs everything, so the problem shows up on the pull request.
 
 ## Rules the tooling enforces
 
