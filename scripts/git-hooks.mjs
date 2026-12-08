@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const HOOKS = ["pre-commit", "pre-push"];
+const HOOKS = ["pre-commit", "commit-msg", "pre-push"];
 const mode = process.argv[2];
 
 if (process.env.CI) {

@@ -6,6 +6,14 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+### Added
+
+- Conventional Commits for commit messages and PR titles, checked by `committed` (`committed.toml`)
+  in a new commit-msg hook and in the new `pr-checks` workflow; Dependabot writes
+  `build(deps)`/`ci(deps)` titles.
+- Pull request template (`.github/pull_request_template.md`); `pr-checks` fails when one of its
+  sections is missing or empty.
+
 ### Changed
 
 - Git hooks install themselves on `pnpm install` (root `prepare` script, skipped in CI); `just check`

@@ -73,6 +73,7 @@ needs the whole project (tsc, clippy, cargo-deny, tests) runs on pre-push.
 | pre-commit | `biome check --write` (staged files, fixes re-staged) | `apps/desktop/**/*.{ts,tsx,js,json,css}` staged | < 1 s |
 | pre-commit | `rustfmt` (staged files, fixes re-staged) | `*.rs` staged | < 1 s |
 | pre-commit | gitleaks (staged changes) | always | < 1 s |
+| commit-msg | `committed` (Conventional Commits, see [below](#commit-messages-and-pull-requests)) | always | < 1 s |
 | pre-push | `just check` (Biome, tsc, rustfmt, clippy, cargo-deny, machete, bindings, gitleaks) | always | ~10 s to ~1 min (cargo-deny refreshes the advisory DB) |
 | pre-push | `just test-rust` (nextest) | `*.rs`, `*.snap`, `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `testdata/**` pushed | depends on the change |
 | pre-push | `just test-ui` (Vitest) | `apps/desktop/**/*.{ts,tsx,js,json,css}` or `pnpm-lock.yaml` pushed | a few seconds |
@@ -81,8 +82,51 @@ Pushed files are the commits not yet on the branch's upstream, or on a new branc
 against `origin/main`.
 
 To skip a single command once, use `LEFTHOOK_EXCLUDE=test-rust git push …` (comma-separated
-command names from `lefthook.yml`: `biome`, `rustfmt`, `gitleaks`, `check`, `test-rust`, `test-ui`).
+command names from `lefthook.yml`: `biome`, `rustfmt`, `gitleaks`, `committed`, `check`, `test-rust`,
+`test-ui`).
 `git commit/push --no-verify` skips all hooks and is for emergencies only: CI still runs everything, so the problem shows up on the pull request.
+
+## Commit messages and pull requests
+
+Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/),
+checked by [`committed`](https://github.com/crate-ci/committed) (config: `committed.toml`) in the
+commit-msg hook and again in CI.
+
+```
+type(scope)!: subject
+```
+
+```
+feat(engine): detect credential forms in HTML parts
+fix(ipc): reject oversized payloads in the isolation hook
+ci: add dependency review to pull requests
+build(deps): bump tauri to 2.13.1
+```
+
+- **Types:** `feat` `fix` `perf` `refactor` `docs` `test` `build` `ci` `chore` `revert` `security`.
+- **Scopes** (optional): `engine` `sources` `auth-checks` `reputation` `siem` `store` `secrets`
+  `egress` `app` `ui` `ipc` `sandbox` `ci` `deps` `docs`. Any other scope is rejected.
+- **Breaking changes:** `!` after the type/scope, or a `BREAKING CHANGE:` footer.
+- **Subject:** at most 72 characters, starts with an imperative verb (`add`, not `added`/`adds`),
+  no trailing period. Body lines wrap at 72 characters (a line without spaces, e.g. a URL, may be
+  longer).
+- **No merge commits** on a branch: rebase onto `main` (`git pull --rebase`) instead of merging it in.
+- `fixup!`/`squash!` commits are accepted locally (for `git rebase --autosquash`), but not in a pull
+  request.
+- `git revert` writes `Revert "…"`, which is rejected: edit it to `revert: <original subject>`.
+
+**Pull requests** are squash- or rebase-merged. A squash merge of several commits uses the **PR
+title** as the commit on `main`, so the title follows the same rules. The description uses `.github/pull_request_template.md`; each of its sections
+(`## Task`, `## Implemented`, `## How it was verified`, `## Security and risks`) must be present and
+not empty ("None" is a valid answer). Check a description locally with
+`PR_BODY="$(gh pr view --json body -q .body)" bash scripts/check-pr-body.sh`.
+
+The `pr-checks` workflow (pull requests only) enforces all of this: every commit of the PR
+(`committed --no-fixup base..head`), the title, and the template sections. It re-runs when the title
+or description is edited. Dependabot is configured (`commit-message` in `.github/dependabot.yml`) to
+write `build(deps): Bump …` / `ci(deps): Bump …`; its commits are skipped (`ignore_author_re`, they
+are regenerated on every rebase) and its description is exempt from the template, but its title is
+checked: shorten it if it exceeds 72 characters.
 
 ## Rules the tooling enforces
 
@@ -179,6 +223,8 @@ use `just engine-test` and `just analyse`.
   policy stays in `deny.toml`.
 - Every job has a `timeout-minutes` (about 3× its usual run time), so a hung job does not run
   for GitHub's default of 6 hours.
+- `pr-checks` (pull requests only): Conventional Commits for every commit and the PR title, and the
+  PR template sections; see [Commit messages and pull requests](#commit-messages-and-pull-requests).
 - Dependency updates come from Dependabot ([ADR 0012](adr/0012-dependabot-instead-of-renovate.md)).
   Version updates (`.github/dependabot.yml`: Cargo, npm, GitHub Actions, Rust toolchain) run
   weekly and wait 7 days after a release (`cooldown`, the same as pnpm's `minimumReleaseAge`).

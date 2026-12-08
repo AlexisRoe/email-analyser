@@ -5,6 +5,11 @@
 # Dependabot alerts) skip the cooldown.
 # Not covered by Dependabot: the tools in mise.toml and the fuzz crate (no committed lockfile);
 # bump those by hand.
+#
+# Commit messages and PR titles follow Conventional Commits (committed.toml): `build(deps): Bump …`
+# for dependencies and the Rust toolchain, `ci(deps): Bump …` for GitHub Actions. Dependabot adds
+# the ": " after a prefix that ends in ")". npm's `prefix-development` keeps dev dependencies on
+# the same scope (the default "deps-dev" is not an allowed scope).
 version: 2
 updates:
   - package-ecosystem: cargo
@@ -12,6 +17,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: "build(deps)"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -29,6 +36,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps)"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -48,6 +58,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: "ci(deps)"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -57,5 +69,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: "build(deps)"
     cooldown:
       default-days: 7
