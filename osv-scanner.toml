@@ -1,0 +1,12 @@
+# osv-scanner exceptions. Keep in sync with the `ignore` list in deny.toml.
+# Every entry needs a reason and an expiry (ignoreUntil) that forces a re-check.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+ignoreUntil = 2027-03-08
+reason = "paste is unmaintained (no fix exists); proc-macro only, pulled in by specta. Re-check when specta 2.0 is stable."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-03-08
+reason = "chrono is unmaintained (no fix exists). Only an optional, disabled dependency of serde_with (via tauri-utils): present in Cargo.lock but not compiled (cargo tree -i chrono --target all is empty)."

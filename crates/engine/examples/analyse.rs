@@ -5,6 +5,8 @@
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    // Only argv[1] (the input file) is read, never argv[0]; the read below is size-capped.
+    // nosemgrep: rust.lang.security.args-os.args-os
     let Some(path) = std::env::args_os().nth(1) else {
         eprintln!("usage: analyse <file.eml>");
         return ExitCode::from(2);

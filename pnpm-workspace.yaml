@@ -5,6 +5,13 @@ packages:
 # installed. Gives the ecosystem time to spot and yank compromised releases.
 minimumReleaseAge: 10080
 
+# Transitive dependencies may only come from the registry (no git URLs or tarballs).
+blockExoticSubdeps: true
+
+# Refuse a version whose publish trust is weaker than an earlier one (e.g. provenance
+# dropped), a typical sign of a hijacked maintainer account.
+trustPolicy: no-downgrade
+
 # pnpm 10 runs no dependency install scripts unless listed in onlyBuiltDependencies (empty).
 # Scripts we know about and deliberately skip are listed here so they don't show up as
 # pending approvals (lefthook: hooks are installed explicitly by `just setup`).
