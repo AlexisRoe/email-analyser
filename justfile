@@ -8,6 +8,10 @@ desktop := "apps/desktop"
 default:
     @just --list
 
+# Check the local setup (tools, versions, hooks, GitHub login) and print fixes
+doctor:
+    bash scripts/first-setup.sh --check
+
 # One-time setup after cloning (after `mise trust && mise install`)
 setup:
     pnpm install --frozen-lockfile
