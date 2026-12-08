@@ -44,7 +44,7 @@ ios-sim:
     @echo "iPadOS is not set up yet: run 'pnpm tauri ios init' in {{desktop}} first." && exit 1
 
 # Everything that must pass before a push (also the pre-push hook and CI)
-check: lint typecheck rust-lint deny check-engine-deps check-bindings secrets-scan
+check: lint typecheck rust-lint deny unused-deps check-engine-deps check-bindings secrets-scan
 
 # Formatting and lints (TypeScript + Rust)
 lint:
@@ -75,6 +75,12 @@ e2e:
 # Dependency policy: advisories, licences, sources, bans
 deny:
     cargo deny --locked check --hide-inclusion-graph
+
+# Unused Rust dependencies (reads the source, no compile). Ignores: [package.metadata.cargo-machete]
+# The fuzz crate is skipped: a separate nightly workspace, and `cargo metadata` would write
+# an untracked Cargo.lock into it (a dirty tree stops the build scripts).
+unused-deps:
+    cargo machete --with-metadata --skip crates/engine/fuzz
 
 # Supply-chain audits (cargo-vet)
 vet:

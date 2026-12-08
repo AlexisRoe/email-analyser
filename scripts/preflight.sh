@@ -40,5 +40,8 @@ want_pnpm="$(sed -n 's/^pnpm = "\(.*\)"/\1/p' mise.toml)"
 have_pnpm="$(pnpm --version)"
 [[ "$have_pnpm" == "$want_pnpm" ]] || { echo "error: pnpm $have_pnpm, expected $want_pnpm (run: mise install)" >&2; exit 1; }
 
+cargo auditable --version >/dev/null 2>&1 \
+  || { echo "error: cargo-auditable is missing (run: mise install)" >&2; exit 1; }
+
 pnpm install --frozen-lockfile
 cargo fetch --locked

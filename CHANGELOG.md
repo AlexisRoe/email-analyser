@@ -6,6 +6,15 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+### Added
+
+- Release binaries built by the build scripts embed their dependency list (`cargo auditable`);
+  check a built app with `cargo audit bin` (see `docs/BUILDING.md`).
+- `just check` reports unused Rust dependencies (`cargo machete`).
+- Dependency review on pull requests; `timeout-minutes` on every CI job.
+- Stricter Biome rules (`noExplicitAny`, `useImportType`, `noEnum`) and organize-imports.
+- Shared Claude Code project settings (`.claude/settings.json`) with a format-on-edit hook.
+
 ## [0.1.0] - 2026-12-08
 
 Scaffold: repository structure, development and build tooling, and security controls. No analysis

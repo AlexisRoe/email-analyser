@@ -3,5 +3,6 @@
 set -euo pipefail
 source "$(dirname "$0")/preflight.sh" "$@"
 cd apps/desktop
-pnpm tauri build -- --locked
+# cargo auditable embeds the dependency list in the binary (docs/BUILDING.md).
+pnpm tauri build --runner "$ROOT/scripts/cargo-auditable-runner.sh" -- --locked
 echo "done: see target/release/bundle/"

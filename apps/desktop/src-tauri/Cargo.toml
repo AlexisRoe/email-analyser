@@ -37,3 +37,20 @@ tracing-subscriber = { workspace = true, features = ["fmt", "env-filter", "std"]
 
 [lints]
 workspace = true
+
+# `just unused-deps` (cargo machete). Every entry needs a reason.
+[package.metadata.cargo-machete]
+ignored = [
+  # Used only in build.rs, which `cargo machete --with-metadata` does not scan.
+  "tauri-build",
+  # Scaffolding: declared for the planned app core but not called yet (the crates are stubs).
+  # Remove each entry as soon as the app core uses the crate.
+  "auth-checks",
+  "egress",
+  "reputation",
+  "secrets",
+  "siem",
+  "sources",
+  "store",
+  "tokio",
+]

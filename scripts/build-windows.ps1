@@ -26,9 +26,13 @@ if ($haveNode -ne $wantNode) { throw "node $haveNode, expected $wantNode (run: m
 $wantPnpm = (Select-String -Path mise.toml -Pattern '^pnpm = "(.*)"').Matches[0].Groups[1].Value
 $havePnpm = (pnpm --version)
 if ($havePnpm -ne $wantPnpm) { throw "pnpm $havePnpm, expected $wantPnpm (run: mise install)" }
+cargo auditable --version *> $null
+if ($LASTEXITCODE -ne 0) { throw "cargo-auditable is missing (run: mise install)" }
 
 pnpm install --frozen-lockfile; if ($LASTEXITCODE -ne 0) { throw "pnpm install failed" }
 cargo fetch --locked; if ($LASTEXITCODE -ne 0) { throw "cargo fetch failed" }
 Set-Location apps/desktop
-pnpm tauri build -- --locked; if ($LASTEXITCODE -ne 0) { throw "build failed" }
+# cargo auditable embeds the dependency list in the binary (docs/BUILDING.md).
+$runner = Join-Path $PSScriptRoot "cargo-auditable-runner.cmd"
+pnpm tauri build --runner $runner -- --locked; if ($LASTEXITCODE -ne 0) { throw "build failed" }
 Write-Host "done: see target/release/bundle/"
