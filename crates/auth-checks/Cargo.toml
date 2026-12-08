@@ -1,0 +1,15 @@
+[package]
+name = "auth-checks"
+description = "DKIM, SPF, DMARC and ARC verification at import time."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Planned deps (add when implemented, each with a cargo-vet audit): mail-auth, hickory-resolver (DoH via egress)
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,85 @@
+name: ci
+
+# Platform split: pull requests and main run tests/builds on macOS; Linux and Windows run
+# nightly (and on manual dispatch). Lints and checks run on every event.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 2 * * *" # nightly: Linux + Windows
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # The event name keeps a push to main from cancelling the nightly run (and vice versa).
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Keep file:line in backtraces, drop full debug info: faster compiles, smaller caches.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_TEST_DEBUG: line-tables-only
+
+jobs:
+  check:
+    name: just check (lint, types, clippy, deny, vet, bindings, engine deps, secrets)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          tools: node pnpm just gitleaks cargo-deny github:mozilla/cargo-vet
+      - run: just setup
+      - run: just check
+      - run: just vet
+
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04","windows-2025"]' || '["macos-15"]') }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          tools: node pnpm just github:nextest-rs/nextest
+      - run: just setup
+      - run: just test
+
+  build:
+    name: build script (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"os":"ubuntu-24.04","recipe":"build-linux"},{"os":"windows-2025","recipe":"build-windows"}]' || '[{"os":"macos-15","recipe":"build-macos"}]') }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          tools: node pnpm just
+          linux-extra-packages: rpm
+      - name: Build
+        env:
+          RECIPE: ${{ matrix.recipe }}
+        shell: bash
+        run: just "$RECIPE"
+  # iPad simulator build: added once `tauri ios init` has generated src-tauri/gen/apple.

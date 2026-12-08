@@ -1,0 +1,18 @@
+# Git hooks. Installed by `just setup` (pnpm exec lefthook install).
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      root: apps/desktop/
+      glob: "*.{ts,tsx,js,json,css}"
+      run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    rustfmt:
+      glob: "*.rs"
+      run: cargo fmt --all --check
+    gitleaks:
+      run: gitleaks git --staged --no-banner --redact .
+
+pre-push:
+  commands:
+    check:
+      run: just check

@@ -1,0 +1,10 @@
+---
+source: crates/engine/tests/snapshot.rs
+expression: report
+---
+{
+  "engine_version": "[engine_version]",
+  "rules_version": 0,
+  "verdict": "unknown",
+  "findings": []
+}

@@ -1,0 +1,178 @@
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *" # nightly
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # The event name keeps a push to main from cancelling the nightly run (and vice versa).
+  group: security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    name: semgrep (SAST)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Semgrep (pinned version, community rules)
+        run: pipx run semgrep==1.187.0 scan --error --metrics=off --config p/default --config p/rust --config p/typescript --config p/react --config p/secrets
+
+  changes:
+    # CodeQL Rust takes ~7 min. On pull requests it runs only when Rust code, the Rust
+    # toolchain/dependencies or this workflow changed; on main, nightly and dispatch always.
+    name: detect Rust changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      rust: ${{ steps.diff.outputs.rust }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the PR merge commit and its first parent (the base branch tip)
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          elif changed="$(git diff --name-only HEAD^1 HEAD)" && printf '%s\n' "$changed" \
+              | grep -qE '\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.github/workflows/security\.yml$'; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rust=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  codeql:
+    name: codeql (${{ matrix.language }})
+    needs: [changes]
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, rust, actions]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write # upload CodeQL results to code scanning
+    # The job always runs (so the check passes when skipped); only its steps are skipped.
+    env:
+      RUN: ${{ matrix.language != 'rust' || needs.changes.outputs.rust == 'true' }}
+    steps:
+      - if: env.RUN != 'true'
+        run: echo "No Rust changes in this pull request; CodeQL Rust runs on main and nightly."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.RUN == 'true'
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: env.RUN == 'true'
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: env.RUN == 'true'
+        with:
+          category: /language:${{ matrix.language }}
+
+  osv-scanner:
+    name: osv-scanner (lockfiles)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=Cargo.lock
+            --lockfile=pnpm-lock.yaml
+
+  rust-supply-chain:
+    name: cargo-deny + cargo-vet
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          tools: just cargo-deny github:mozilla/cargo-vet
+          linux-deps: "false"
+          rust-cache: "false"
+      - run: just deny
+      - run: just vet
+      - run: just check-engine-deps
+
+  gitleaks:
+    name: gitleaks (full history)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          tools: gitleaks
+          linux-deps: "false"
+          rust-cache: "false"
+      - run: gitleaks git --no-banner --redact .
+
+  zizmor:
+    name: zizmor (workflow audit)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          version: 1.33.1
+
+  fuzz:
+    name: cargo-fuzz (30 min, nightly only)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install nightly + cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo install cargo-fuzz --locked --version 0.13.2
+      - name: Fuzz engine::analyse
+        working-directory: crates/engine/fuzz
+        run: cargo +nightly fuzz run analyse -- -max_total_time=1800
+      - name: Keep crashing inputs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-artifacts
+          path: crates/engine/fuzz/artifacts/
+          retention-days: 7

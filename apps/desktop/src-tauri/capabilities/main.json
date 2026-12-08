@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Main window: only the commands the UI needs. No fs, shell, http or opener access.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-app-info",
+    "allow-import-messages",
+    "allow-list-messages",
+    "allow-get-report",
+    "allow-get-safe-body",
+    "allow-set-vt-key"
+  ]
+}

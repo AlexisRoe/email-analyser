@@ -1,0 +1,13 @@
+# gitleaks: default rules plus path exclusions for build output (never committed).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Build output and installed dependencies"
+paths = [
+  '''(^|/)target/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''(^|/)\.git/''',
+  '''apps/desktop/src-tauri/gen/schemas/''',
+]

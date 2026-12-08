@@ -1,0 +1,26 @@
+[package]
+name = "engine"
+description = "Email analysis engine: bytes in, report out. No network, file system or async runtime."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# SECURITY: this crate parses attacker-controlled bytes. Its dependency tree must not
+# contain any network, file-system or async-runtime crate, nor any other workspace crate.
+# Enforced by deny.toml (bans/wrappers) and scripts/check-engine-deps.sh in CI.
+# Planned deps (add when implemented, each with a cargo-vet audit):
+#   mail-parser, ammonia, html2text, url, linkify, psl, idna, unicode-security,
+#   infer, sha2, zip (size-limited), yara-x
+[dependencies]
+serde.workspace = true
+specta.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices", ":semanticCommitsDisabled"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "pin",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "vulnerabilityAlerts": { "minimumReleaseAge": null, "labels": ["security"] },
+  "packageRules": [
+    { "matchManagers": ["github-actions"], "pinDigests": true, "minimumReleaseAge": "7 days" },
+    { "matchPackageNames": ["tauri", "tauri-build", "/^@tauri-apps//", "/^tauri-plugin-/"], "groupName": "tauri", "minimumReleaseAge": "7 days" },
+    { "matchPackageNames": ["specta", "specta-typescript", "tauri-specta"], "groupName": "specta", "minimumReleaseAge": "7 days" },
+    { "matchPackageNames": ["/^@tanstack//"], "groupName": "tanstack", "minimumReleaseAge": "7 days" },
+    { "matchPackageNames": ["react", "react-dom", "/^@types/react/"], "groupName": "react", "minimumReleaseAge": "7 days" },
+    { "matchPackageNames": ["vite", "vitest", "/^@vitejs//", "/^@rolldown//"], "groupName": "vite", "minimumReleaseAge": "7 days" },
+    {
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["major"],
+      "labels": ["security-review"],
+      "minimumReleaseAge": "7 days"
+    },
+    { "matchFileNames": ["crates/engine/**"], "labels": ["security-review", "engine"], "minimumReleaseAge": "7 days" }
+  ]
+}

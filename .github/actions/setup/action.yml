@@ -1,0 +1,47 @@
+name: setup
+description: >-
+  Shared job setup: Linux system libraries for Tauri, pinned tools from mise.toml (only the
+  ones the job needs) and the Rust build cache. Caches are restored everywhere but only
+  saved from main (push and nightly), so pull requests start from main's warm cache and
+  cannot poison it.
+
+inputs:
+  tools:
+    description: Space-separated mise tool names from mise.toml to install (e.g. "node pnpm just").
+    required: true
+  linux-deps:
+    description: Install the webkit2gtk etc. system libraries on Linux ("true"/"false").
+    default: "true"
+  linux-extra-packages:
+    description: Additional apt packages on Linux (space-separated).
+    default: ""
+  rust-cache:
+    description: Restore/save the Rust build cache ("true"/"false").
+    default: "true"
+  cache:
+    description: Use any caches at all ("false" for release builds).
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Linux system libraries (webkit2gtk etc.)
+      if: runner.os == 'Linux' && inputs.linux-deps == 'true'
+      shell: bash
+      env:
+        EXTRA_PACKAGES: ${{ inputs.linux-extra-packages }}
+      run: |
+        sudo apt-get update
+        # shellcheck disable=SC2086 # EXTRA_PACKAGES is a space-separated package list
+        sudo apt-get install -y --no-install-recommends \
+          libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config $EXTRA_PACKAGES
+    - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      with:
+        version: 2026.11.16
+        install_args: ${{ inputs.tools }}
+        cache: ${{ inputs.cache }}
+        cache_save: ${{ github.ref == 'refs/heads/main' }}
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      if: inputs.rust-cache == 'true' && inputs.cache == 'true'
+      with:
+        save-if: ${{ github.ref == 'refs/heads/main' }}
