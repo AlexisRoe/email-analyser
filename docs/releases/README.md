@@ -11,7 +11,9 @@ the GitHub release and fails at the start if it is missing.
    and how to verify the release. Link docs with the tag in the URL (`/blob/vX.Y.Z/...`).
 3. In [`CHANGELOG.md`](../../CHANGELOG.md), move the `Unreleased` entries into a new `[X.Y.Z] - date`
    section with a short summary, a link to the notes file, and the compare link at the bottom.
-4. Merge all of it through a pull request.
+4. Merge all of it through a pull request. To test the build jobs first, run the `release` workflow
+   manually on the branch (`gh workflow run release --ref <branch>`): it builds on all three platforms
+   and publishes nothing.
 5. Tag the merge commit on `main` and push the tag:
 
    ```bash
