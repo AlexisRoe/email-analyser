@@ -1,14 +1,20 @@
 name: ci
 
+# Platform split: pull requests and main run tests/builds on macOS; Linux and Windows run
+# nightly (and on manual dispatch). Lints and checks run on every event.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "41 2 * * *" # nightly: Linux + Windows
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # The event name keeps a push to main from cancelling the nightly run (and vice versa).
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -25,14 +31,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Linux build dependencies (webkit2gtk etc.)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: $/.github/actions/setup
         with:
-          version: 2026.11.16
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+          tools: node pnpm just gitleaks cargo-deny github:mozilla/cargo-vet
       - run: just setup
       - run: just check
       - run: just vet
@@ -42,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04","windows-2025"]' || '["macos-15"]') }}
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -50,15 +51,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Linux build dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: $/.github/actions/setup
         with:
-          version: 2026.11.16
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+          tools: node pnpm just github:nextest-rs/nextest
       - run: just setup
       - run: just test
 
@@ -68,13 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            recipe: build-linux
-          - os: macos-15
-            recipe: build-macos
-          - os: windows-2025
-            recipe: build-windows
+        include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"os":"ubuntu-24.04","recipe":"build-linux"},{"os":"windows-2025","recipe":"build-windows"}]' || '[{"os":"macos-15","recipe":"build-macos"}]') }}
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -82,15 +71,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Linux build dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config rpm
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: $/.github/actions/setup
         with:
-          version: 2026.11.16
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+          tools: node pnpm just
+          linux-extra-packages: rpm
       - name: Build
         env:
           RECIPE: ${{ matrix.recipe }}

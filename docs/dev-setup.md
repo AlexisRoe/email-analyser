@@ -66,3 +66,18 @@ just bindings                # export TypeScript bindings from the Rust commands
 Dependencies are built with `opt-level = 1` in dev. Optionally use `sccache`
 (`export RUSTC_WRAPPER=sccache`) and `mold` on Linux. Most engine work does not need Tauri at all:
 use `just engine-test` and `just analyse`.
+
+## CI
+
+| Event | Lints and checks (`ci / check`, `security`) | Tests and build scripts |
+|---|---|---|
+| Pull request, push to `main` | Linux | macOS |
+| Nightly (and manual dispatch) | Linux | Linux, Windows |
+
+- Every job uses `.github/actions/setup`, which installs only the mise tools that job needs.
+  Cargo tools come as prebuilt binaries from each project's own GitHub release, checked
+  against the release's SHA-256 digest and attestation; they are not compiled in CI.
+- Caches (mise tools, Rust `target/`) are restored on every run but saved only from `main`.
+  Pull requests start from `main`'s cache and cannot write to it. Release builds use no cache.
+- Linux and Windows regressions show up in the nightly run, not on the pull request. Run the
+  `ci` workflow manually (workflow dispatch) on a branch to test those platforms before merging.

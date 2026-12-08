@@ -31,16 +31,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Linux build dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config rpm
       # No caches in release builds (cache poisoning).
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: $/.github/actions/setup
         with:
-          version: 2026.11.16
-          cache: false
+          tools: node pnpm just
+          linux-extra-packages: rpm
+          cache: "false"
       # The runner has no maintainer keys, so the tag signature is verified by users
       # (docs/BUILDING.md); here the dirty-tree and pin checks still apply.
       - name: Build
@@ -73,10 +69,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: $/.github/actions/setup
         with:
-          version: 2026.11.16
-          cache: false
+          tools: just github:CycloneDX/cyclonedx-rust-cargo
+          linux-deps: "false"
+          cache: "false"
       - name: Source archive
         env:
           TAG: ${{ github.ref_name }}
