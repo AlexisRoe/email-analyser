@@ -21,8 +21,11 @@ updates:
       specta:
         patterns: ["specta", "specta-typescript", "tauri-specta"]
 
-  - package-ecosystem: npm # pnpm workspace: the lockfile is at the root
-    directories: ["/", "/apps/desktop"]
+  # pnpm workspace: the lockfile is at the root, and Dependabot finds the workspace packages
+  # (apps/desktop) from pnpm-workspace.yaml. Do not add "/apps/desktop" as a second directory:
+  # that produces a duplicate PR per bump that only edits package.json, without the lockfile.
+  - package-ecosystem: npm
+    directory: /
     schedule:
       interval: weekly
       day: monday
