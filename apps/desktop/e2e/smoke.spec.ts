@@ -86,3 +86,17 @@ test("sample case link opens the sample", async ({ page }) => {
   await page.getByRole("link", { name: "open the sample case" }).click();
   await expect(page).toHaveURL(/\/case\/(dec0de01){8}\/body$/);
 });
+
+test("Headers tab: detected cards, route and filtered table", async ({ page }) => {
+  await page.goto(`/case/${"dec0de01".repeat(8)}/headers`);
+  await expect(
+    page.getByRole("heading", { name: "Microsoft Defender flagged this as phishing" }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: /Route & authentication/ }).click();
+  await expect(page.getByRole("region", { name: "Received hops" })).toContainText("Hop 1");
+  await page.getByRole("tab", { name: /All headers/ }).click();
+  await page.getByRole("button", { name: "Flagged only" }).click();
+  await page.getByRole("searchbox", { name: "Search name or value" }).fill("reply");
+  await expect(page.getByText("Showing 1 of 31 headers")).toBeVisible();
+  await page.screenshot({ path: "test-results/headers-all.png", fullPage: true });
+});

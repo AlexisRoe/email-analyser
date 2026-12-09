@@ -60,6 +60,25 @@ export const DEFAULT_SETTINGS: Settings = {
     },
     { name: "Routing", headers: ["Received", "X-Originating-IP"] },
     { name: "Identity", headers: ["From", "Reply-To", "Return-Path", "To", "Message-ID"] },
+    {
+      name: "Reply & forward",
+      headers: ["In-Reply-To", "References", "Resent-From", "Resent-To", "Resent-Date"],
+    },
+    {
+      name: "Newsletter & bulk",
+      headers: ["List-Unsubscribe", "List-Unsubscribe-Post", "List-Id", "Precedence"],
+    },
+    {
+      name: "Security scanners",
+      headers: [
+        "X-Forefront-Antispam-Report",
+        "X-Microsoft-Antispam",
+        "X-MS-Exchange-Organization-SCL",
+        "X-MS-Exchange-Organization-AuthAs",
+        "X-Spam-Status",
+      ],
+    },
+    { name: "Mail client", headers: ["X-Mailer", "User-Agent"] },
   ],
 };
 

@@ -30,6 +30,8 @@
   --caution-soft: oklch(0.973 0.071 103.193);
   --verified: oklch(0.527 0.154 150.069);
   --verified-soft: oklch(0.962 0.044 156.743);
+  --info: oklch(0.488 0.217 264.376);
+  --info-soft: oklch(0.932 0.032 255.585);
   --label-red: oklch(0.577 0.245 27);
   --label-orange: oklch(0.646 0.222 41);
   --label-yellow: oklch(0.795 0.184 86);
@@ -73,6 +75,8 @@
   --caution-soft: oklch(0.476 0.114 61.907 / 40%);
   --verified: oklch(0.792 0.209 151.711);
   --verified-soft: oklch(0.393 0.095 152.535 / 45%);
+  --info: oklch(0.707 0.165 254.624);
+  --info-soft: oklch(0.379 0.146 265.522 / 45%);
   --label-red: oklch(0.704 0.191 22);
   --label-orange: oklch(0.75 0.183 55);
   --label-yellow: oklch(0.852 0.199 92);
@@ -120,6 +124,8 @@
   --color-caution-soft: var(--caution-soft);
   --color-verified: var(--verified);
   --color-verified-soft: var(--verified-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-label-red: var(--label-red);
   --color-label-orange: var(--label-orange);
   --color-label-yellow: var(--label-yellow);

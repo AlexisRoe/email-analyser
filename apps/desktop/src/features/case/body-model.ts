@@ -35,6 +35,8 @@ export type BodyFinding = {
   /** Defanged indicator for the clipboard; null when the finding has none. */
   copyText: string | null;
   openIn: CaseSection | null;
+  /** `document.headers` indexes the finding points at. */
+  headerIndexes: number[];
 };
 
 export type HeaderRow = { name: string; value: string; findings: BodyFinding[] };
@@ -224,6 +226,7 @@ export function buildBodyModel(report: Report, safeHtml: string): BodyModel {
     evidence: evidenceOf(f.anchors, doc),
     copyText: f.anchors.map((a) => iocValue(a, doc)).find((v) => v !== null) ?? null,
     openIn: openInOf(f.anchors),
+    headerIndexes: f.anchors.flatMap((a) => (a.kind === "header" ? [a.index] : [])),
   }));
 
   const headerRows: HeaderRow[] = [...block.entries()]

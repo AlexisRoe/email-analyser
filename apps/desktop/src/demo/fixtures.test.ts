@@ -193,7 +193,7 @@ test("phishing case has the agreed shape", () => {
   expect(r.report.verdict).toBe("phishing");
   expect(r.auth).toMatchObject({ spf: "fail", dmarc: "fail" });
   expect(r.report.findings).toHaveLength(9);
-  expect(doc.headers).toHaveLength(23);
+  expect(doc.headers).toHaveLength(31);
   const { links, domains, ips, images } = doc.ioc;
   expect(links.length + domains.length + ips.length + images.length).toBe(16);
   expect(doc.attachments.map((a) => a.filename)).toEqual(["Payslip_Nov2026.pdf.html"]);

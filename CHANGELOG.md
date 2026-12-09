@@ -6,6 +6,30 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-09
+
+Headers tab: what the headers reveal, the route the email took and every header in a filterable table.
+Full notes: [docs/releases/v0.10.0.md](docs/releases/v0.10.0.md).
+
+### Added
+
+- Headers tab with three views. **Detected**: cards for security scanners (Microsoft Defender verdicts
+  decoded: SCL, CAT, SFV, BCL, IPV, AuthAs; Proofpoint, Mimecast, Google Workspace, Barracuda,
+  SpamAssassin), forwarding (`Resent-*`), newsletter and bulk (`List-*`, `Precedence`) and replies, each
+  with "Show headers"; tracked groups not found are listed.
+- **Route & authentication**: `Received` hops as a timeline in travel order with delays; SPF, DKIM,
+  DMARC and ARC results; the receiving servers' own `Authentication-Results` / `Received-SPF`.
+- **All headers**: field, value, group, check. Search, sort, "Flagged only", group chips and custom
+  name filters (`X-MS-*`) combine; flagged values are tinted; rendered as text only; virtualised above
+  200 rows.
+- Right panel: "Findings in Headers" (numbered as on the Body tab, detail card, "Open in Headers"
+  outlines the rows) and "What to look for" (domains, authentication, reverse DNS, date, scanners).
+- `info` theme token; demo phishing case gains Defender, `Resent-*` and list headers.
+
+### Dependencies
+
+- `@tanstack/react-virtual` 3.14.31 (table virtualisation; same vendor as Query and Router).
+
 ## [0.9.1] - 2026-12-09
 
 Faster CodeQL Rust check. Full notes: [docs/releases/v0.9.1.md](docs/releases/v0.9.1.md).
@@ -287,7 +311,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.7.0...v0.8.0

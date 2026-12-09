@@ -65,13 +65,27 @@ const headers = headerRows([
   ["Message-ID", "<20261202081355.7f31@c0ntoso-hr.test>", "Identity"],
   ["MIME-Version", "1.0"],
   ["Content-Type", 'multipart/mixed; boundary="demo-boundary-1"'],
-  ["X-Mailer", "MassSender 4.2"],
+  ["X-Mailer", "MassSender 4.2", "Mail client"],
   ["X-Priority", "1 (Highest)", undefined, "High priority set on a routine HR message"],
   ["Importance", "high"],
-  ["X-Spam-Status", "No, score=1.2"],
-  ["X-MS-Exchange-Organization-AuthAs", "Anonymous"],
+  ["X-Spam-Status", "No, score=1.2", "Security scanners"],
+  ["X-MS-Exchange-Organization-AuthAs", "Anonymous", "Security scanners", "Unauthenticated"],
   ["Content-Language", "en-US"],
   ["Thread-Topic", "Payslip"],
+  // Appended so the finding anchors above keep their indexes.
+  [
+    "X-Forefront-Antispam-Report",
+    "CIP:203.0.113.45;CTRY:;LANG:en;SCL:5;SRV:;IPV:NLI;SFV:SPM;H:mail.c0ntoso-hr.test;PTR:;CAT:PHSH;DIR:INB;",
+    "Security scanners",
+    "Phishing",
+  ],
+  ["X-Microsoft-Antispam", "BCL:0;", "Security scanners", "Not bulk"],
+  ["X-MS-Exchange-Organization-SCL", "5", "Security scanners", "Spam"],
+  ["Resent-From", "alex@contoso.example", "Reply & forward", "Forwarded"],
+  ["Resent-To", "phishing-report@contoso.example", "Reply & forward", "Report mailbox"],
+  ["Resent-Date", "Wed, 2 Dec 2026 08:41:20 +0000", "Reply & forward"],
+  ["List-Unsubscribe", "<https://short.example/x7Qp?u=alex>", "Newsletter & bulk", "Recipient ID"],
+  ["Precedence", "bulk", "Newsletter & bulk", "Claims bulk"],
 ]);
 
 const plain =

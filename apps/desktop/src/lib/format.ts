@@ -18,3 +18,12 @@ export function formatCaseDate(iso: string | null, now: Date): string {
 export function formatSize(size: number): string {
   return size < 1024 ? `${size} B` : `${(size / 1024).toFixed(1)} KB`;
 }
+
+const DATE_TIME = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+/** "2 Dec 2026, 08:14"; null for a missing or invalid date. */
+export function formatDateTime(iso: string | null): string | null {
+  if (iso === null) return null;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : DATE_TIME.format(date);
+}

@@ -79,7 +79,7 @@ test("paginates by cursor and rejects bad queries", () => {
 test("getReport, getSafeBody and getHeaders answer; unknown ids are not found", () => {
   expect(api.getReport({ id: PHISH })).toMatchObject({ score: 82 });
   expect(api.getSafeBody({ id: PHISH })).toContain("payslip");
-  expect(api.getHeaders({ id: PHISH })).toHaveLength(23);
+  expect(api.getHeaders({ id: PHISH })).toHaveLength(31);
   for (const run of [
     () => api.getReport({ id: "0".repeat(64) }),
     () => api.getSafeBody({ id: "0".repeat(64) }),
