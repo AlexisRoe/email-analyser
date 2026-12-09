@@ -7,6 +7,7 @@ import { TopBar } from "@/components/TopBar";
 import { useCaseTabs } from "@/hooks/use-case-tabs";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { useTheme } from "@/hooks/use-theme";
+import { CaseMenuConnected } from "./CaseMenuConnected";
 
 export function Layout() {
   const caseTabs = useCaseTabs();
@@ -18,7 +19,7 @@ export function Layout() {
         <DemoBanner onExit={demo.locked ? undefined : () => demo.setEnabled(false)} />
       ) : null}
       <TopBar
-        logo={<CaseMenu inCase={caseTabs !== null} />}
+        logo={caseTabs ? <CaseMenuConnected id={caseTabs.id} /> : <CaseMenu />}
         tabs={caseTabs ? <CaseTabs id={caseTabs.id} tabs={caseTabs.tabs} /> : undefined}
         themeToggle={<ThemeToggle theme={theme} onChange={setTheme} />}
       />

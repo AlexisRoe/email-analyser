@@ -6,6 +6,24 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
+Case menu: summary, score ring, your verdict, notes, labels and actions. Full notes:
+[docs/releases/v0.8.0.md](docs/releases/v0.8.0.md).
+
+### Added
+
+- Case menu (logo on case routes) as a popover panel: subject, From, To, Date, file, size, SHA-256,
+  SPF/DKIM/DMARC chips, attachment and link counts, score ring with risk and caution counts.
+- "Your verdict" toggle (Phishing, Spam, Legitimate), notes (max 10 000 characters), colour labels (max 10).
+- Actions: export report, copy indicators (defanged only), download original `.eml`, run analysis again,
+  open another `.eml`, delete case with confirmation. Go to: All cases, Settings.
+- `lib/defang.ts`, `label-*` theme tokens.
+
+### Changed
+
+- `CaseMenu` takes the panel as children; it is wired in `app/CaseMenuConnected.tsx`.
+
 ## [0.7.0] - 2026-12-09
 
 Home page: open an `.eml`, recent cases, search and filters. Full notes:
@@ -247,7 +265,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.0...v0.5.1

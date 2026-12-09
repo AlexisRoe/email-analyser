@@ -178,3 +178,27 @@ export function useExportReport() {
       unwrap(commands.exportReport(v.id, v.format)),
   });
 }
+
+const HEX_ROWS_PER_CALL = 256;
+
+/** Reads the raw message through the hex window command; the UI never gets a file path. */
+export async function fetchRawEml(id: MessageId): Promise<Uint8Array> {
+  const out: number[] = [];
+  let total = Number.POSITIVE_INFINITY;
+  for (let row = 0; out.length < total; row += HEX_ROWS_PER_CALL) {
+    const win = await unwrap(
+      commands.getHex({
+        id,
+        source: { target: "raw_eml" },
+        first_row: row,
+        rows: HEX_ROWS_PER_CALL,
+      }),
+    );
+    total = win.total_size;
+    if (win.rows.length === 0) break;
+    for (const r of win.rows) {
+      for (const pair of r.hex.split(" ")) if (pair !== "") out.push(Number.parseInt(pair, 16));
+    }
+  }
+  return Uint8Array.from(out.slice(0, total === Number.POSITIVE_INFINITY ? 0 : total));
+}
