@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("shows the app shell with mocked IPC", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Email Analyser" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "All cases" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Open an email to inspect it" })).toBeVisible();
   await expect(page.getByText("Analysis runs on this computer")).toBeVisible();
 });
 
@@ -58,6 +58,8 @@ test("demo data banner is always visible and demo cannot be switched off in the 
 
 test("demo backend answers over the real bindings", async ({ page }) => {
   await page.goto("/");
+  // The demo bridge is installed before the first render.
+  await expect(page.getByRole("heading", { name: "Open an email to inspect it" })).toBeVisible();
   const kinds = await page.evaluate(async () => {
     const call = (cmd: string, args?: object) =>
       // @ts-expect-error Tauri's internal bridge, replaced by the demo backend
@@ -66,4 +68,21 @@ test("demo backend answers over the real bindings", async ({ page }) => {
     return list.map((m: { verdict: string }) => m.verdict);
   });
   expect(kinds).toEqual(["phishing", "clean", "suspicious"]);
+});
+
+test("home lists demo cases, filters them and imports into a new case", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Your weekly digest: 5 stories")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search cases" }).fill("planning");
+  await expect(page.getByText("Your weekly digest: 5 stories")).toBeHidden();
+  await expect(page.getByText("Q4 planning notes")).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: "Choose file" }).click();
+  await expect(page).toHaveURL(/\/case\/[0-9a-f]{64}\/body$/);
+});
+
+test("sample case link opens the sample", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "open the sample case" }).click();
+  await expect(page).toHaveURL(/\/case\/(dec0de01){8}\/body$/);
 });

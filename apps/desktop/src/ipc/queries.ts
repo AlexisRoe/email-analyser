@@ -1,12 +1,14 @@
 // The only module (with bindings.ts and mocks.ts) allowed to talk to Tauri. Components use
 // these hooks; they never call `invoke` or import `@tauri-apps/api` themselves (Biome rule).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import {
   type AppError,
   type AttachmentId,
   commands,
   type DeleteScope,
   type ExportFormat,
+  events,
   type HexRequest,
   type Label,
   type MessageId,
@@ -51,6 +53,22 @@ export function useMessages() {
     queryKey: queryKeys.messages,
     queryFn: () => unwrap(commands.listMessages({ cursor: null, limit: MESSAGE_PAGE })),
   });
+}
+
+/** Refreshes the list and the report when the core finishes an analysis (`analysis-done`). */
+export function useAnalysisDoneSync() {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const unlisten = events.analysisDone.listen((event) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.messages });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.message(event.payload.id) });
+    });
+    // Outside Tauri's event system there is nothing to listen to.
+    unlisten.catch(() => undefined);
+    return () => {
+      unlisten.then((off) => off()).catch(() => undefined);
+    };
+  }, [queryClient]);
 }
 
 export function useImportMessages() {

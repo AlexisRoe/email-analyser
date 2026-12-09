@@ -1,20 +1,64 @@
-import { PageHeader } from "@/components/PageHeader";
+import { Link } from "@tanstack/react-router";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { SAMPLE_CASE_ID } from "@/lib/sample";
 import { strings } from "@/lib/strings";
+import { CaseFilters } from "./CaseFilters";
+import { CaseList } from "./CaseList";
+import { ColorLegend } from "./ColorLegend";
 import { DemoOffer } from "./DemoOffer";
-import { ImportButton } from "./ImportButton";
+import { DropZone } from "./DropZone";
 import { ImportError } from "./ImportError";
 import { useInbox } from "./use-inbox";
 
-// Stub: message list and drag-and-drop import (drops are handled by the core, not the UI).
+/** Home: open an .eml, recent cases. */
 export function InboxPage() {
-  const { importFiles, isImporting, importError, showDemoOffer, startDemo } = useInbox();
+  const inbox = useInbox();
   return (
-    <section>
-      <PageHeader title={strings.inbox.title}>
-        <ImportButton onImport={importFiles} pending={isImporting} />
-      </PageHeader>
-      <ImportError message={importError} />
-      {showDemoOffer ? <DemoOffer onStart={startDemo} /> : null}
-    </section>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <header className="text-center">
+        <h2 className="font-bold text-3xl tracking-tight">{strings.inbox.hero}</h2>
+        <p className="mt-3 text-lg text-muted-foreground">{strings.inbox.heroText}</p>
+      </header>
+      <DropZone onChoose={inbox.importFiles} pending={inbox.isImporting} />
+      <ImportError message={inbox.importError} />
+      <ColorLegend />
+      <section aria-labelledby="recent-cases" className="flex flex-col gap-3">
+        <h3 id="recent-cases" className="text-muted-foreground text-sm">
+          {strings.inbox.recent}
+        </h3>
+        {inbox.totalCases > 0 || inbox.filtersActive ? (
+          <CaseFilters
+            filters={inbox.filters}
+            labels={inbox.labels}
+            active={inbox.filtersActive}
+            onChange={inbox.setFilter}
+            onReset={inbox.resetFilters}
+          />
+        ) : null}
+        {inbox.showDemoOffer ? (
+          <DemoOffer onStart={inbox.startDemo} />
+        ) : inbox.loadError !== null ? (
+          <Alert variant="destructive">
+            <AlertTitle>{strings.inbox.loadFailed}</AlertTitle>
+            <AlertDescription>{inbox.loadError}</AlertDescription>
+          </Alert>
+        ) : inbox.isLoading ? null : (
+          <CaseList rows={inbox.rows} total={inbox.totalCases} />
+        )}
+      </section>
+      <p className="text-center text-muted-foreground text-sm">
+        {strings.inbox.help} <strong>{strings.inbox.helpSave}</strong> {strings.inbox.helpOr}{" "}
+        <strong>{strings.inbox.helpDownload}</strong>
+        {strings.inbox.helpSample}{" "}
+        <Link
+          to="/case/$id/body"
+          params={{ id: SAMPLE_CASE_ID }}
+          className="text-primary underline underline-offset-4"
+        >
+          {strings.inbox.sample}
+        </Link>
+        .
+      </p>
+    </div>
   );
 }
