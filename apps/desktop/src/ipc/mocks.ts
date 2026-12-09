@@ -1,11 +1,10 @@
-// Mocked IPC for `just ui` (UI in a plain browser) and Playwright. Never bundled in production:
-// main.tsx imports it only when `import.meta.env.EA_MOCK_IPC` is true (vite --mode mock).
+// Demo backend: every command answers from in-memory fixtures (src/demo). Used by `just ui`
+// (vite --mode mock) and, when the user switches demo on, by the packaged app. In the packaged
+// app the choice is made once at start-up (main.tsx) and replaces the Tauri bridge, so demo
+// never reaches the real backend or storage.
+import { createDemoBackend } from "@/demo/backend";
 import { mockCommands } from "./bindings";
 
 export function installMocks(): void {
-  mockCommands({
-    appInfo: () => ({ app_version: "0.2.0-mock", engine_version: "0.2.0", rules_version: 0 }),
-    importMessages: () => [],
-    listMessages: () => [],
-  });
+  mockCommands(createDemoBackend());
 }

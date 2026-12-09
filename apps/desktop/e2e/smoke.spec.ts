@@ -44,3 +44,26 @@ test("theme choice applies and persists across reloads", async ({ page }) => {
   await page.getByRole("radio", { name: "Light" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
+
+test("demo data banner is always visible and demo cannot be switched off in the preview", async ({
+  page,
+}) => {
+  await page.goto("/settings");
+  await expect(page.getByRole("status")).toContainText("Demo data");
+  await expect(page.getByRole("button", { name: "Exit demo" })).toHaveCount(0);
+  const toggle = page.getByRole("switch", { name: "Use demo data" });
+  await expect(toggle).toBeChecked();
+  await expect(toggle).toBeDisabled();
+});
+
+test("demo backend answers over the real bindings", async ({ page }) => {
+  await page.goto("/");
+  const kinds = await page.evaluate(async () => {
+    const call = (cmd: string, args?: object) =>
+      // @ts-expect-error Tauri's internal bridge, replaced by the demo backend
+      window.__TAURI_INTERNALS__.invoke(cmd, args);
+    const list = await call("list_messages", { query: { cursor: null, limit: 10 } });
+    return list.map((m: { verdict: string }) => m.verdict);
+  });
+  expect(kinds).toEqual(["phishing", "clean", "suspicious"]);
+});

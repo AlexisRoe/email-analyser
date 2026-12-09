@@ -1,6 +1,6 @@
 // The only module (with bindings.ts and mocks.ts) allowed to talk to Tauri. Components use
 // these hooks; they never call `invoke` or import `@tauri-apps/api` themselves (Biome rule).
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type AppError,
   type AttachmentId,
@@ -44,8 +44,21 @@ export function useAppInfo() {
   return useQuery({ queryKey: queryKeys.appInfo, queryFn: () => commands.appInfo() });
 }
 
+const MESSAGE_PAGE = 100;
+
+export function useMessages() {
+  return useQuery({
+    queryKey: queryKeys.messages,
+    queryFn: () => unwrap(commands.listMessages({ cursor: null, limit: MESSAGE_PAGE })),
+  });
+}
+
 export function useImportMessages() {
-  return useMutation({ mutationFn: () => unwrap(commands.importMessages()) });
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(commands.importMessages()),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.messages }),
+  });
 }
 
 export function useReport(id: MessageId) {
@@ -83,29 +96,47 @@ export function useReanalyse() {
   return useMutation({ mutationFn: (id: MessageId) => unwrap(commands.reanalyse(id)) });
 }
 
+/** Refreshes one message's report and the list after a change. */
+function useRefreshMessage() {
+  const client = useQueryClient();
+  return (id: MessageId) =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: queryKeys.message(id) }),
+      client.invalidateQueries({ queryKey: queryKeys.messages }),
+    ]);
+}
+
 export function useSetUserVerdict() {
+  const refresh = useRefreshMessage();
   return useMutation({
     mutationFn: (v: { id: MessageId; verdict: UserVerdict | null }) =>
       unwrap(commands.setUserVerdict(v.id, v.verdict)),
+    onSuccess: (_, v) => refresh(v.id),
   });
 }
 
 export function useSetNote() {
+  const refresh = useRefreshMessage();
   return useMutation({
     mutationFn: (v: { id: MessageId; note: string }) => unwrap(commands.setNote(v.id, v.note)),
+    onSuccess: (_, v) => refresh(v.id),
   });
 }
 
 export function useSetLabels() {
+  const refresh = useRefreshMessage();
   return useMutation({
     mutationFn: (v: { id: MessageId; labels: Label[] }) =>
       unwrap(commands.setLabels(v.id, v.labels)),
+    onSuccess: (_, v) => refresh(v.id),
   });
 }
 
 export function useDeleteMessages() {
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (scope: DeleteScope) => unwrap(commands.deleteMessages(scope)),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.messages }),
   });
 }
 

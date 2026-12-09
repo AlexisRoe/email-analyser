@@ -6,6 +6,26 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
+Demo mode: click through every screen with made-up emails and no backend. Full notes:
+[docs/releases/v0.6.0.md](docs/releases/v0.6.0.md).
+
+### Added
+
+- `src/demo/`: synthetic fixtures typed with the generated bindings (phishing case with score 82, legit case,
+  newsletter case, bundled sample `.eml`), validated with Zod in tests.
+- In-memory backend for all 18 commands: import with simulated analysis and `analysisDone`, notes, labels,
+  verdict, delete, hex, URL and attachment lookups; settings in `localStorage`. Reloading resets the data.
+- "Demo mode" switch in Settings (reloads the app), persistent "Demo data" banner, "Try demo data" offer on an
+  empty case list. `just ui` always runs in demo.
+- `useMessages` hook; mutation hooks refresh the message list and report.
+
+### Changed
+
+- `src/ipc/mocks.ts` installs the demo backend. It is now part of the production bundle (loaded only when demo is on).
+- Coverage thresholds raised.
+
 ## [0.5.1] - 2026-12-09
 
 Tag pushes only publish the release notes; builds are manual. Full notes:
@@ -207,7 +227,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.2...v0.4.0
