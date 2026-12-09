@@ -11,9 +11,8 @@ the GitHub release and fails at the start if it is missing.
    and how to verify the release. Link docs with the tag in the URL (`/blob/vX.Y.Z/...`).
 3. In [`CHANGELOG.md`](../../CHANGELOG.md), move the `Unreleased` entries into a new `[X.Y.Z] - date`
    section with a short summary, a link to the notes file, and the compare link at the bottom.
-4. Merge all of it through a pull request. To test the build jobs first, run the `release` workflow
-   manually on the branch (`gh workflow run release --ref <branch>`): it builds on Linux and Windows
-   and publishes nothing.
+4. Merge all of it through a pull request. To test the build on Linux, Windows and macOS, run the `build`
+   workflow manually (`gh workflow run build --ref <branch>`): it publishes nothing.
 5. Tag the merge commit on `main` and push the tag:
 
    ```bash
@@ -22,8 +21,8 @@ the GitHub release and fails at the start if it is missing.
    git push origin vX.Y.Z
    ```
 
-6. The `release` workflow runs the build scripts on Linux and Windows (macOS is deactivated for now),
-   then publishes the source archive, SBOMs, checksums and attestations with the notes file as the release text.
+6. The `release` workflow checks the tag is on `main`, then publishes the notes file as the release text.
+   Nothing else: no build, tests, binaries, SBOMs or attestations (PR checks cover tests; `build` is manual).
 
 Tags are signed (`-s`) so users can run `git verify-tag` ([BUILDING.md](../BUILDING.md)). Exceptions:
 `v0.1.0` (created with `gh` through the GitHub API) and `v0.2.0` (created without the signing

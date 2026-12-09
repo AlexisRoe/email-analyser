@@ -6,6 +6,20 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-09
+
+Tag pushes only publish the release notes; builds are manual. Full notes:
+[docs/releases/v0.5.1.md](docs/releases/v0.5.1.md).
+
+### Changed
+
+- `release` workflow: checks the tag is on `main`, publishes `docs/releases/<tag>.md`; no build, SBOMs,
+  checksums or attestations.
+
+### Added
+
+- Manual `build` workflow (Linux, Windows, macOS).
+
 ## [0.5.0] - 2026-12-09
 
 App shell v2: top bar, case routes, theme. Replaces the sidebar. Full notes:
@@ -193,7 +207,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.1...v0.3.2

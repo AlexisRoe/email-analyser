@@ -16,8 +16,7 @@ git verify-tag vX.Y.Z        # must report a good signature from the maintainer 
 git checkout vX.Y.Z
 ```
 
-Compare the release's `SHA256SUMS` and build attestations on GitHub if you want to check the
-source archive (`gh attestation verify <file> --repo AlexisRoe/email-analyser`).
+Releases carry notes only (no archive, checksums or attestations); `git verify-tag` is the check.
 
 ## 3. Build
 

@@ -119,7 +119,7 @@ secrets-scan:
 fuzz target="analyse" seconds="600":
     cd crates/engine/fuzz && cargo +nightly fuzz run {{target}} -- -max_total_time={{seconds}}
 
-# CycloneDX SBOM for the Cargo workspace (the npm SBOM is produced in release.yml)
+# CycloneDX SBOM for the Cargo workspace
 sbom:
     cargo cyclonedx --format json --all
 
