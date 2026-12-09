@@ -1,0 +1,63 @@
+name: build
+
+# Manual only: Actions tab → build → Run workflow. Proves the build script on all platforms.
+# Nothing is published; tag pushes only run the `release` workflow (notes only).
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: prove build script (${{ matrix.os }})
+    strategy:
+      # Let every platform finish, so one run shows all failures.
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            recipe: build-linux
+          - os: macos-15
+            recipe: build-macos
+          - os: windows-2025
+            recipe: build-windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No caches in release builds (cache poisoning).
+      - uses: $/.github/actions/setup # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          tools: node pnpm just github:rust-secure-code/cargo-auditable
+          linux-extra-packages: rpm
+          cache: "false"
+      # The runner has no maintainer keys, so the tag signature is verified by users
+      # (docs/BUILDING.md); here the dirty-tree and pin checks still apply.
+      - name: Build
+        shell: bash
+        env:
+          EA_SKIP_TAG_VERIFY: "1"
+          RECIPE: ${{ matrix.recipe }}
+        run: just "$RECIPE"
+      - name: Checksums of build outputs
+        shell: bash
+        env:
+          RUNNER_OS_NAME: ${{ runner.os }}
+        # sha256sum exists on Linux and in Git Bash on Windows; macOS only has shasum.
+        run: |
+          if command -v sha256sum >/dev/null 2>&1; then sum=(sha256sum); else sum=(shasum -a 256); fi
+          find target/release/bundle -type f \( -name '*.dmg' -o -name '*.msi' -o -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -print0 \
+            | xargs -0 "${sum[@]}" > "checksums-${RUNNER_OS_NAME}.txt"
+          test -s "checksums-${RUNNER_OS_NAME}.txt" || { echo "::error::no build outputs found"; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checksums-${{ runner.os }}
+          path: checksums-${{ runner.os }}.txt

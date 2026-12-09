@@ -25,7 +25,8 @@ git tag -s vX.Y.Z -m "vX.Y.Z"   # signed; if no signing key is set up, ask the u
 git push origin vX.Y.Z
 ```
 
-The `release` workflow builds, then publishes the release with the notes file as text. Check with
+The `release` workflow only publishes the notes file as the release (tag must be on `main`). No build;
+run `gh workflow run build` manually if needed. Check with
 `gh run watch` and `gh release view vX.Y.Z`.
 
 Never move, delete or re-push a tag; fix a broken release with the next patch version.
