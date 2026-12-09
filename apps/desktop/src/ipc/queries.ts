@@ -39,6 +39,8 @@ export const queryKeys = {
   message: (id: MessageId) => ["message", id] as const,
   headers: (id: MessageId) => ["headers", id] as const,
   hex: (request: HexRequest) => ["hex", request] as const,
+  safeBody: (id: MessageId) => ["safe-body", id] as const,
+  rawEml: (id: MessageId) => ["raw-eml", id] as const,
   settings: ["settings"] as const,
 };
 
@@ -62,6 +64,7 @@ export function useAnalysisDoneSync() {
     const unlisten = events.analysisDone.listen((event) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.messages });
       void queryClient.invalidateQueries({ queryKey: queryKeys.message(event.payload.id) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.safeBody(event.payload.id) });
     });
     // Outside Tauri's event system there is nothing to listen to.
     unlisten.catch(() => undefined);
@@ -90,6 +93,23 @@ export function useHeaders(id: MessageId) {
   return useQuery({
     queryKey: queryKeys.headers(id),
     queryFn: () => unwrap(commands.getHeaders(id)),
+  });
+}
+
+/** Sanitised body HTML from the engine; render only through `SafeEmailFrame`. */
+export function useSafeBody(id: MessageId) {
+  return useQuery({
+    queryKey: queryKeys.safeBody(id),
+    queryFn: () => unwrap(commands.getSafeBody(id)),
+  });
+}
+
+/** Raw message bytes for the source view; fetched only while `enabled`. */
+export function useRawEml(id: MessageId, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.rawEml(id),
+    queryFn: () => fetchRawEml(id),
+    enabled,
   });
 }
 
