@@ -6,6 +6,28 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
+Report contract v1: the types and stub commands the UI is built against. No analysis logic yet. Full notes:
+[docs/releases/v0.4.0.md](docs/releases/v0.4.0.md).
+
+### Added
+
+- `engine::document` (`ParsedDocument` schema 1: headers, received hops, attachments, body info, IOCs) and
+  `Report.document`.
+- `Finding.why` and `Finding.anchors` (`Anchor`: body marker, header, attachment, IOC).
+- App types in `src-tauri/src/model.rs` (`AuthResults`, `ReputationEntry`, `UserVerdict`, `Label`,
+  `AttachmentId`); `MessageSummary` and `StoredReport` carry score, verdict, labels, note, auth, reputation.
+- Stub IPC commands, denied-by-default and wired in `build.rs`, capabilities and isolation:
+  `get_headers`, `get_hex`, `reanalyse`, `set_user_verdict`, `set_note`, `set_labels`, `delete_messages`,
+  `get_settings`, `set_settings`, `export_report`, `check_url`, `upload_attachment`. Inputs are validated;
+  they return `not_implemented`.
+- Typed hooks for the new commands in `src/ipc/queries.ts`.
+
+### Changed
+
+- `Severity` is now `risk | caution | verified` (was `info | low | medium | high`).
+
 ## [0.3.1] - 2026-12-09
 
 Data storage concept: one SQLCipher database with schemas, plus two ADRs. Documentation only. Full notes:
@@ -137,7 +159,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.0...v0.2.1

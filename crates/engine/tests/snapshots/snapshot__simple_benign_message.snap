@@ -6,5 +6,23 @@ expression: report
   "engine_version": "[engine_version]",
   "rules_version": 0,
   "verdict": "unknown",
-  "findings": []
+  "findings": [],
+  "document": {
+    "schema": 1,
+    "headers": [],
+    "received": [],
+    "attachments": [],
+    "body": {
+      "has_plain": false,
+      "has_html": false,
+      "charset_plain": null,
+      "charset_html": null
+    },
+    "ioc": {
+      "links": [],
+      "domains": [],
+      "ips": [],
+      "images": []
+    }
+  }
 }

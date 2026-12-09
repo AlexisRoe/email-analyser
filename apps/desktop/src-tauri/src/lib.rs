@@ -8,6 +8,7 @@
 pub mod commands;
 mod error;
 pub mod events;
+pub mod model;
 
 pub use error::AppError;
 

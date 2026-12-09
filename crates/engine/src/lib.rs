@@ -10,12 +10,17 @@
 #![forbid(unsafe_code)]
 
 pub mod attachments;
+pub mod document;
 pub mod links;
 pub mod parse;
 mod report;
 pub mod sanitize;
 
-pub use report::{Finding, Report, Severity, Verdict};
+pub use document::{
+    Attachment, BodyInfo, DomainIoc, DomainSource, Header, ImageIoc, ImageType, Iocs, IpIoc,
+    IpSource, IpType, LinkIoc, LinkKind, ParsedDocument, ReceivedHop,
+};
+pub use report::{Anchor, Finding, IocKind, Report, Severity, Verdict};
 
 /// Version of the analysis code; stored with every report so outdated reports can be re-analysed.
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
