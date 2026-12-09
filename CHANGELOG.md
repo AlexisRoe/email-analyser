@@ -6,6 +6,20 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
+Data storage concept: one SQLCipher database with schemas, plus two ADRs. Documentation only. Full notes:
+[docs/releases/v0.3.1.md](docs/releases/v0.3.1.md).
+
+### Added
+
+- `concept/data-storage.md`: storage decision, retention classes, SQL schema (messages, blobs, parsed
+  document, indicators, report revisions, auth results, reputation cache, integrations, settings, notes,
+  labels, SIEM queue), parsed-document JSON shape, write paths.
+- ADR 0013 (single SQLCipher database, dedupe by SHA-256) and ADR 0014 (danger mode: session-only remote
+  images, proposed).
+- Decision D12 in the architecture concept; threat-model and data-flow entries for danger-mode images.
+
 ## [0.3.0] - 2026-12-09
 
 UI foundation: shadcn/ui initialised, views split into hooks and controlled components. Full notes:
@@ -123,7 +137,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.1.0...v0.2.0
