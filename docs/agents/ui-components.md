@@ -9,7 +9,7 @@ Tailwind CSS 4 + shadcn/ui (Radix primitives via `radix-ui`), touch-friendly for
 - `@/` = `apps/desktop/src/` (`tsconfig.json` `paths`, `vite.config.ts` + `vitest.config.ts` `resolve.alias`).
 - `src/lib/utils.ts`: `cn()` (`clsx` + `tailwind-merge`).
 - `src/styles.css`: theme tokens (light; dark via `.dark` on `<html>`, set by `hooks/use-theme.ts`), `tw-animate-css`.
-  Extra tokens: `warning` (Alert `variant="warning"`), `risk`, `caution`, `verified` (+ `-soft`; verdict chips, legend).
+  Extra tokens: `warning` (Alert `variant="warning"`), `risk`, `caution`, `verified`, `info` (+ `-soft`; verdict chips, legend, Headers cards).
 - Installed primitives: `alert`, `badge`, `button`, `card`, `dialog`, `dropdown-menu`, `input`, `popover`,
   `scroll-area`, `select`, `separator`, `sheet`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `toggle(-group)`, `tooltip`.
   Excluded from coverage (generated). `next-themes` is not used: `sonner` reads our `useTheme`; no inline `style`.
@@ -39,6 +39,8 @@ Tailwind CSS 4 + shadcn/ui (Radix primitives via `radix-ui`), touch-friendly for
 - Styling: Tailwind utility classes + `cn()`; variants via `class-variance-authority` in the primitive. No inline
   `style`, no CSS-in-JS, no raw palette colours (`neutral-*`, `red-*`, …): use theme tokens
   (`bg-primary`, `text-muted-foreground`, `text-warning`). New semantic colour → token in `styles.css`.
+  Only exception: virtualiser spacer heights (`features/case/HeaderTable.tsx`), numbers only, never email data.
+- Long lists (> 200 rows): `@tanstack/react-virtual` with `"use no memo"` in the component (mutable instance).
 - Dark mode via CSS variables in `src/styles.css`; never hard-code light-only colours.
 - Touch: interactive targets ≥ 44×44 px (`min-h-11 min-w-11`, `Button` default/`icon` sizes); no hover-only affordances.
 - Accessibility: keep Radix ARIA props and focus handling; every icon-only button gets `aria-label`;
