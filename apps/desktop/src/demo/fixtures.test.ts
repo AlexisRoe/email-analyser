@@ -227,7 +227,7 @@ test("fixtures are synthetic: reserved domains only", () => {
   const text = JSON.stringify(DEMO_CASES.map((c) => [c.rawEml, c.report]));
   const domains = text.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|de|io)\b/g) ?? [];
   // `.org` appears only as example.org
-  expect(domains.every((d) => d.endsWith("example.org"))).toBe(true);
+  expect(domains.every((d) => /^(?:[a-z0-9-]+\.)*example\.org$/.test(d))).toBe(true);
 });
 
 test("safe bodies hold no scripts, handlers, or URL attributes", () => {
