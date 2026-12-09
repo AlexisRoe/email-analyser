@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::AppError;
+use crate::model::{AuthResults, Label, MAX_LABELS, MAX_NOTE_CHARS, ReputationEntry, UserVerdict};
 
 /// Opaque message identifier (lower-case hex SHA-256 of the raw message).
 /// Validated on deserialisation, so a command never receives a malformed id.
@@ -43,6 +44,16 @@ pub struct MessageSummary {
     pub id: MessageId,
     pub status: Status,
     pub verdict: engine::Verdict,
+    /// 0 to 100; `None` while analysing.
+    pub score: Option<u8>,
+    pub subject: Option<String>,
+    pub from: Option<String>,
+    /// RFC 3339.
+    pub date: Option<String>,
+    pub size: u32,
+    pub user_verdict: Option<UserVerdict>,
+    pub labels: Vec<Label>,
+    pub has_note: bool,
 }
 
 /// Cursor-based list request.
@@ -57,6 +68,13 @@ pub struct ListQuery {
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct StoredReport {
     pub report: engine::Report,
+    pub auth: Option<AuthResults>,
+    pub reputation: Vec<ReputationEntry>,
+    /// 0 to 100, from `scoring::combine`.
+    pub score: u8,
+    pub user_verdict: Option<UserVerdict>,
+    pub labels: Vec<Label>,
+    pub note: Option<String>,
     /// True when engine or rules changed since the report was created; a re-analysis runs.
     pub stale: bool,
 }
@@ -95,9 +113,123 @@ pub async fn get_safe_body(id: MessageId) -> Result<String, AppError> {
     Err(AppError::NotImplemented("get_safe_body".into()))
 }
 
+/// What `delete_messages` removes. Bulk scopes cascade to every dependent row.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
+#[serde(tag = "scope", rename_all = "snake_case", deny_unknown_fields)]
+pub enum DeleteScope {
+    /// These messages (1 to 500).
+    Messages { ids: Vec<MessageId> },
+    /// Every message from one sender address.
+    Sender { address: String },
+    /// Everything the app stores.
+    All,
+}
+
+const MAX_DELETE_IDS: usize = 500;
+const MAX_ADDRESS_LEN: usize = 320;
+
+impl DeleteScope {
+    fn is_valid(&self) -> bool {
+        match self {
+            Self::Messages { ids } => (1..=MAX_DELETE_IDS).contains(&ids.len()),
+            Self::Sender { address } => {
+                !address.is_empty()
+                    && address.len() <= MAX_ADDRESS_LEN
+                    && !address.chars().any(char::is_control)
+            }
+            Self::All => true,
+        }
+    }
+}
+
+/// Runs the analysis again (new report revision, `auth_result` untouched).
+#[tauri::command]
+#[specta::specta]
+pub async fn reanalyse(id: MessageId) -> Result<(), AppError> {
+    let _ = id;
+    Err(AppError::NotImplemented("reanalyse".into()))
+}
+
+/// Sets or clears the analyst's own verdict.
+#[tauri::command]
+#[specta::specta]
+pub async fn set_user_verdict(id: MessageId, verdict: Option<UserVerdict>) -> Result<(), AppError> {
+    let _ = (id, verdict);
+    Err(AppError::NotImplemented("set_user_verdict".into()))
+}
+
+/// Replaces the note of a message (empty string deletes it).
+#[tauri::command]
+#[specta::specta]
+pub async fn set_note(id: MessageId, note: String) -> Result<(), AppError> {
+    let _ = id;
+    if note.chars().count() > MAX_NOTE_CHARS {
+        return Err(AppError::InvalidInput);
+    }
+    Err(AppError::NotImplemented("set_note".into()))
+}
+
+/// Replaces the labels of a message.
+#[tauri::command]
+#[specta::specta]
+pub async fn set_labels(id: MessageId, labels: Vec<Label>) -> Result<(), AppError> {
+    let _ = id;
+    if labels.len() > MAX_LABELS || !labels.iter().all(Label::is_valid) {
+        return Err(AppError::InvalidInput);
+    }
+    Err(AppError::NotImplemented("set_labels".into()))
+}
+
+/// Deletes messages and everything derived from them. Returns the number of messages removed.
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_messages(scope: DeleteScope) -> Result<u32, AppError> {
+    if !scope.is_valid() {
+        return Err(AppError::InvalidInput);
+    }
+    Err(AppError::NotImplemented("delete_messages".into()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn id() -> MessageId {
+        MessageId::try_from("a".repeat(64)).unwrap_or_else(|_| unreachable!())
+    }
+
+    #[test]
+    fn delete_scope_bounds() {
+        assert!(DeleteScope::All.is_valid());
+        assert!(DeleteScope::Messages { ids: vec![id()] }.is_valid());
+        assert!(!DeleteScope::Messages { ids: vec![] }.is_valid());
+        assert!(!DeleteScope::Messages { ids: vec![id(); MAX_DELETE_IDS + 1] }.is_valid());
+        assert!(DeleteScope::Sender { address: "a@example.org".into() }.is_valid());
+        assert!(!DeleteScope::Sender { address: String::new() }.is_valid());
+        assert!(!DeleteScope::Sender { address: "x".repeat(MAX_ADDRESS_LEN + 1) }.is_valid());
+        assert!(!DeleteScope::Sender { address: "a\nb".into() }.is_valid());
+    }
+
+    #[tokio::test]
+    async fn set_note_rejects_oversized_note() {
+        let note = "x".repeat(MAX_NOTE_CHARS + 1);
+        assert_eq!(set_note(id(), note).await, Err(AppError::InvalidInput));
+    }
+
+    #[tokio::test]
+    async fn set_labels_rejects_too_many_and_bad_names() {
+        let ok = Label { name: "work".into(), color: crate::model::LabelColor::Blue };
+        let many = vec![ok.clone(); MAX_LABELS + 1];
+        assert_eq!(set_labels(id(), many).await, Err(AppError::InvalidInput));
+        let bad = Label { name: String::new(), ..ok };
+        assert_eq!(set_labels(id(), vec![bad]).await, Err(AppError::InvalidInput));
+    }
+
+    #[tokio::test]
+    async fn set_labels_and_note_pass_validation() {
+        assert!(matches!(set_note(id(), "ok".into()).await, Err(AppError::NotImplemented(_))));
+        assert!(matches!(set_labels(id(), vec![]).await, Err(AppError::NotImplemented(_))));
+    }
 
     #[test]
     fn message_id_accepts_sha256_hex() {

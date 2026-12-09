@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-hex"
+description = "Enables the get_hex command without any pre-configured scope."
+commands.allow = ["get_hex"]
+
+[[permission]]
+identifier = "deny-get-hex"
+description = "Denies the get_hex command without any pre-configured scope."
+commands.deny = ["get_hex"]
