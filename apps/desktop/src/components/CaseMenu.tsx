@@ -39,7 +39,11 @@ export function CaseMenu({ children }: CaseMenuProps) {
           <ChevronDown aria-hidden="true" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(60rem,95vw)] p-0">
+      <PopoverContent
+        align="start"
+        collisionPadding={16}
+        className="w-[calc(100vw-2rem)] max-w-none p-0"
+      >
         {children(() => setOpen(false))}
       </PopoverContent>
     </Popover>

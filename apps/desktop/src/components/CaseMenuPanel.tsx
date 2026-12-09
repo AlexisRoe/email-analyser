@@ -58,8 +58,8 @@ const ACTIONS = [
 export function CaseMenuPanel({ data, ...a }: { data: CaseMenuData } & CaseMenuActions) {
   const sha = `${data.sha256.slice(0, 4)}…${data.sha256.slice(-4)}`;
   return (
-    <div className="grid max-h-[80vh] gap-0 overflow-auto md:grid-cols-[1fr_auto_auto]">
-      <div className="flex flex-col gap-4 p-6">
+    <div className="grid max-h-[80vh] gap-0 overflow-auto sm:grid-cols-2 lg:grid-cols-[1fr_16rem_16rem]">
+      <div className="flex flex-col gap-4 p-6 sm:col-span-2 lg:col-span-1">
         <h2 className="text-muted-foreground text-sm">{t.thisEmail}</h2>
         <p className="break-words font-semibold text-xl">{data.subject || t.noSubject}</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
@@ -114,7 +114,7 @@ export function CaseMenuPanel({ data, ...a }: { data: CaseMenuData } & CaseMenuA
           <CaseLabels labels={data.labels} onChange={a.onLabels} />
         </div>
       </div>
-      <div className="flex flex-col gap-1 border-s bg-muted/40 p-6">
+      <div className="flex flex-col gap-1 border-t bg-muted/40 p-6 lg:border-s lg:border-t-0">
         <h2 className="mb-2 text-muted-foreground text-sm">{t.actions}</h2>
         {ACTIONS.map(([key, label]) => (
           <Button key={key} variant="ghost" className="justify-start" onClick={a[key]}>
@@ -125,7 +125,7 @@ export function CaseMenuPanel({ data, ...a }: { data: CaseMenuData } & CaseMenuA
           {t.deleteCase}
         </Button>
       </div>
-      <div className="flex flex-col gap-1 border-s bg-muted/40 p-6">
+      <div className="flex flex-col gap-1 border-t bg-muted/40 p-6 sm:border-s lg:border-t-0">
         <h2 className="mb-2 text-muted-foreground text-sm">{strings.nav.goTo}</h2>
         <NavLink
           to="/"
