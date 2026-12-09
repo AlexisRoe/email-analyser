@@ -6,6 +6,25 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
+Home page: open an `.eml`, recent cases, search and filters. Full notes:
+[docs/releases/v0.6.0.md](docs/releases/v0.6.0.md).
+
+### Added
+
+- Home (`/`): hero, drop zone with "Choose file" (core's dialog via `src/ipc`), 50 MB note, colour
+  legend, recent cases (verdict chip, labels, date), "open the sample case".
+- Search and filters (verdict, label, date); states for empty, no match, loading error, analysing, failed,
+  importing, import error.
+- Importing one file opens its case; the list refreshes on `analysis-done`.
+- `useMessages`, `useAnalysisDoneSync` in `ipc/queries.ts`; theme tokens `risk`, `caution`, `verified`.
+- Demo fixtures and import simulation in `ipc/mocks.ts`; Playwright tests for the home page.
+
+### Removed
+
+- `ImportButton` (replaced by the drop zone).
+
 ## [0.5.1] - 2026-12-09
 
 Tag pushes only publish the release notes; builds are manual. Full notes:
@@ -207,7 +226,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.2...v0.4.0

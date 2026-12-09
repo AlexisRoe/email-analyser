@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("shows the app shell with mocked IPC", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Email Analyser" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "All cases" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Open an email to inspect it" })).toBeVisible();
   await expect(page.getByText("Analysis runs on this computer")).toBeVisible();
 });
 
@@ -43,4 +43,21 @@ test("theme choice applies and persists across reloads", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.getByRole("radio", { name: "Light" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
+});
+
+test("home lists demo cases, filters them and imports into a new case", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Your parcel is on its way")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search cases" }).fill("lunch");
+  await expect(page.getByText("Your parcel is on its way")).toBeHidden();
+  await expect(page.getByText("Team lunch on Friday")).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: "Choose file" }).click();
+  await expect(page).toHaveURL(/\/case\/d+1\/body$/);
+});
+
+test("sample case link opens the sample", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "open the sample case" }).click();
+  await expect(page).toHaveURL(/\/case\/0{63}1\/body$/);
 });

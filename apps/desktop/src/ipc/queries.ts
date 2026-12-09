@@ -1,12 +1,14 @@
 // The only module (with bindings.ts and mocks.ts) allowed to talk to Tauri. Components use
 // these hooks; they never call `invoke` or import `@tauri-apps/api` themselves (Biome rule).
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import {
   type AppError,
   type AttachmentId,
   commands,
   type DeleteScope,
   type ExportFormat,
+  events,
   type HexRequest,
   type Label,
   type MessageId,
@@ -44,8 +46,36 @@ export function useAppInfo() {
   return useQuery({ queryKey: queryKeys.appInfo, queryFn: () => commands.appInfo() });
 }
 
+const LIST_LIMIT = 200;
+
+/** Message list (indexed metadata only). */
+export function useMessages() {
+  return useQuery({
+    queryKey: queryKeys.messages,
+    queryFn: () => unwrap(commands.listMessages({ cursor: null, limit: LIST_LIMIT })),
+  });
+}
+
+/** Refreshes the list and the report when the core finishes an analysis (`analysis-done`). */
+export function useAnalysisDoneSync() {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const unlisten = events.analysisDone.listen((event) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.messages });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.message(event.payload.id) });
+    });
+    return () => {
+      void unlisten.then((off) => off());
+    };
+  }, [queryClient]);
+}
+
 export function useImportMessages() {
-  return useMutation({ mutationFn: () => unwrap(commands.importMessages()) });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(commands.importMessages()),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.messages }),
+  });
 }
 
 export function useReport(id: MessageId) {
