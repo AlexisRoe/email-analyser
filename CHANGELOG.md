@@ -6,8 +6,17 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
+Tooling and docs release, no app changes: coding-agent instructions, Conventional Commits and PR
+template checks, self-installing git hooks, CI fixes. Full notes:
+[docs/releases/v0.2.1.md](docs/releases/v0.2.1.md).
+
 ### Added
 
+- `AGENTS.md` at the root, `apps/desktop/`, `apps/desktop/src-tauri/` and `crates/`; each `CLAUDE.md`
+  imports its `AGENTS.md`. New guides in `docs/agents/`: IPC command checklist, frontend, shadcn/ui
+  components, Rust, testing.
 - Conventional Commits for commit messages and PR titles, checked by `committed` (`committed.toml`)
   in a new commit-msg hook and in the new `pr-checks` workflow; Dependabot writes
   `build(deps)`/`ci(deps)` titles.
@@ -16,6 +25,10 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ### Changed
 
+- `docs/agents/` security checklist, pull-request, release and documentation guides now describe this
+  repo: `just` commands, the three version files, signed tags, releases published by the `release` workflow.
+- Agents must watch the PR checks after each push and fix failures (`docs/agents/pull-requests.md`).
+- `apps/desktop/CLAUDE.md`: generic conventions (MSW, `.components.tsx` suffixes) replaced by the repo's own.
 - Git hooks install themselves on `pnpm install` (root `prepare` script, skipped in CI); `just check`
   warns when they are missing.
 - pre-commit only formats and lint-fixes the staged files (Biome `--write`, rustfmt) and re-stages
@@ -28,6 +41,8 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ### Fixed
 
+- `serde` pinned back to 1.0.228: 1.0.229 was yanked and failed `cargo deny`; 1.0.230 is younger than
+  the 7-day waiting period.
 - Dependabot scans the npm workspace only from the root, so each bump opens one PR that updates
   `pnpm-lock.yaml` instead of a second one for `apps/desktop` without the lockfile.
 - CI setup no longer hangs on a stalled Ubuntu mirror until the 15-minute job timeout: apt-get
@@ -79,6 +94,7 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlexisRoe/email-analyser/releases/tag/v0.1.0
