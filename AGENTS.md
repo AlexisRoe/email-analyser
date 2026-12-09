@@ -45,6 +45,7 @@ Read [security-checklist.md](docs/agents/security-checklist.md) before touching 
 
 - Branch from `main`; Conventional Commits `type(scope): subject` ≤ 72 chars (`committed.toml`); rebase, no merge commits.
 - Each task: commit, push, PR with its own release (version bump, `CHANGELOG.md`, `docs/releases/vX.Y.Z.md`). The user merges.
+- After every push: watch the PR checks until green and fix failures (`gh pr checks <n> --watch`) → [pull-requests.md](docs/agents/pull-requests.md#after-pushing-watch-the-pipelines).
 - After merge: push signed tag; the `release` workflow publishes the GitHub release.
 - Security-relevant decision → ADR in `docs/adr/` (template `0000-template.md`).
 

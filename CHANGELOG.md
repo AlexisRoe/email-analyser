@@ -27,6 +27,7 @@ template checks, self-installing git hooks, CI fixes. Full notes:
 
 - `docs/agents/` security checklist, pull-request, release and documentation guides now describe this
   repo: `just` commands, the three version files, signed tags, releases published by the `release` workflow.
+- Agents must watch the PR checks after each push and fix failures (`docs/agents/pull-requests.md`).
 - `apps/desktop/CLAUDE.md`: generic conventions (MSW, `.components.tsx` suffixes) replaced by the repo's own.
 - Git hooks install themselves on `pnpm install` (root `prepare` script, skipped in CI); `just check`
   warns when they are missing.
@@ -40,6 +41,8 @@ template checks, self-installing git hooks, CI fixes. Full notes:
 
 ### Fixed
 
+- `serde` pinned back to 1.0.228: 1.0.229 was yanked and failed `cargo deny`; 1.0.230 is younger than
+  the 7-day waiting period.
 - Dependabot scans the npm workspace only from the root, so each bump opens one PR that updates
   `pnpm-lock.yaml` instead of a second one for `apps/desktop` without the lockfile.
 - CI setup no longer hangs on a stalled Ubuntu mirror until the 15-minute job timeout: apt-get

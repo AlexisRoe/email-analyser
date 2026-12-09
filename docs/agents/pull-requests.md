@@ -44,3 +44,17 @@ Template: `.github/pull_request_template.md`. The `pr-checks` workflow fails if 
 ```
 
 Update the description, changelog and notes whenever a later commit changes what the PR does.
+
+## After pushing: watch the pipelines
+
+A PR is not done until every check is green. Local `just check` is not enough: CI uses fresh advisory
+databases, other OSes and checks that only run there (CodeQL, semgrep, osv-scanner, zizmor, pr-checks).
+
+1. Wait for the checks: `gh pr checks <n> --watch` (or `gh run watch <run-id>`).
+2. On failure, read the log: `gh run view <run-id> --log-failed`, or for one job
+   `gh api --allow-escape-sequences repos/{owner}/{repo}/actions/jobs/<job-id>/logs | sed 's/\x1b\[[0-9;]*m//g' | tail -80`.
+3. Reproduce locally with the matching `just` recipe, fix the cause (never skip, disable or weaken the check),
+   commit with a fitting type (`fix`, `build(deps)`, `ci`), push, and watch again.
+4. Failures not caused by the PR (yanked crate, new advisory, flaky mirror) are still fixed in the PR when small;
+   otherwise report them to the user and open an issue. Note every CI fix in the description and `CHANGELOG.md`.
+5. Report the final check status to the user when handing over the PR.
