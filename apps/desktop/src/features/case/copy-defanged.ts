@@ -1,11 +1,14 @@
 import { toast } from "sonner";
 import { strings } from "@/lib/strings";
 
-/** Copies a defanged indicator and confirms with a toast. */
-export async function copyDefanged(text: string): Promise<void> {
+/** Copies a defanged indicator (or other plain text) and confirms with a toast. */
+export async function copyDefanged(
+  text: string,
+  copied: string = strings.body.copied,
+): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
-    toast.success(strings.body.copied);
+    toast.success(copied);
   } catch {
     toast.error(strings.body.copyFailed);
   }

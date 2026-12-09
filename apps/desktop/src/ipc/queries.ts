@@ -1,6 +1,6 @@
 // The only module (with bindings.ts and mocks.ts) allowed to talk to Tauri. Components use
 // these hooks; they never call `invoke` or import `@tauri-apps/api` themselves (Biome rule).
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
   type AppError,
@@ -113,12 +113,19 @@ export function useRawEml(id: MessageId, enabled: boolean) {
   });
 }
 
-export function useHex(request: HexRequest) {
+/** One preformatted hex window; the previous page stays visible while the next one loads. */
+export function useHex(request: HexRequest, enabled = true) {
   return useQuery({
     queryKey: queryKeys.hex(request),
     queryFn: () => unwrap(commands.getHex(request)),
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: Number.POSITIVE_INFINITY,
   });
 }
+
+/** Rows per hex page: one `get_hex` call each. */
+export const HEX_PAGE_ROWS = 256;
 
 export function useSettings() {
   return useQuery({ queryKey: queryKeys.settings, queryFn: () => unwrap(commands.getSettings()) });
@@ -192,6 +199,14 @@ export function useUploadAttachment() {
   });
 }
 
+/** Core asks where to save, writes a password-protected zip; `false` when the user cancelled. */
+export function useSaveAttachmentZip() {
+  return useMutation({
+    mutationFn: (v: { id: MessageId; attachment: AttachmentId }) =>
+      unwrap(commands.saveAttachmentZip(v.id, v.attachment)),
+  });
+}
+
 export function useExportReport() {
   return useMutation({
     mutationFn: (v: { id: MessageId; format: ExportFormat }) =>
@@ -199,7 +214,7 @@ export function useExportReport() {
   });
 }
 
-const HEX_ROWS_PER_CALL = 256;
+const HEX_ROWS_PER_CALL = HEX_PAGE_ROWS;
 
 /** Reads the raw message through the hex window command; the UI never gets a file path. */
 export async function fetchRawEml(id: MessageId): Promise<Uint8Array> {

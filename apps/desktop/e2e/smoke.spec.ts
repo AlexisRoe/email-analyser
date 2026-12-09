@@ -29,9 +29,9 @@ test("case route redirects to Body and tabs navigate", async ({ page }) => {
 });
 
 test("case menu leads to All cases", async ({ page }) => {
-  await page.goto("/case/abc/body");
+  await page.goto(`/case/${"dec0de01".repeat(8)}/body`);
   await page.getByRole("button", { name: "Case menu" }).click();
-  await page.getByRole("menuitem", { name: /All cases/ }).click();
+  await page.getByRole("link", { name: /All cases/ }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -99,4 +99,19 @@ test("Headers tab: detected cards, route and filtered table", async ({ page }) =
   await page.getByRole("searchbox", { name: "Search name or value" }).fill("reply");
   await expect(page.getByText("Showing 1 of 31 headers")).toBeVisible();
   await page.screenshot({ path: "test-results/headers-all.png", fullPage: true });
+});
+
+test("Attachments tab: disguised card and paged hex view", async ({ page }) => {
+  await page.goto(`/case/${"dec0de01".repeat(8)}/attachments`);
+  const card = page.getByRole("article", { name: "Payslip_Nov2026.pdf.html" });
+  await expect(card.getByText("Disguised file type")).toBeVisible();
+  await page.screenshot({ path: "test-results/attachments.png", fullPage: true });
+  await card.getByRole("button", { name: "Inspect contents" }).click();
+  const dialog = page.getByRole("dialog", { name: /Contents of/ });
+  await expect(dialog.getByText("00000000")).toBeVisible();
+  await expect(dialog.getByText("Page 1 of 2")).toBeVisible();
+  await expect(dialog).toHaveCSS("opacity", "1");
+  await page.screenshot({ path: "test-results/attachments-hex.png" });
+  await dialog.getByRole("button", { name: /Next page/ }).click();
+  await expect(dialog.getByText("00001000")).toBeVisible();
 });

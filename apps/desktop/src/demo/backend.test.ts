@@ -278,6 +278,25 @@ test("checkUrl validates", () => {
   expect(errorKind(() => api.checkUrl({ id: "0".repeat(64), linkIndex: 0 }))).toBe("not_found");
 });
 
+test("getHex highlights magic bytes in the first attachment row only", () => {
+  const w = api.getHex({
+    request: { id: PHISH, source: { target: "attachment", id: ATTACHMENT }, first_row: 0, rows: 2 },
+  }) as { rows: { highlights: { start: number; len: number }[] }[] };
+  expect(w.rows[0]?.highlights).toEqual([{ start: 0, len: 5 }]);
+  expect(w.rows[1]?.highlights).toEqual([]);
+  const raw = api.getHex({
+    request: { id: PHISH, source: { target: "raw_eml" }, first_row: 0, rows: 1 },
+  }) as { rows: { highlights: unknown[] }[] };
+  expect(raw.rows[0]?.highlights).toEqual([]);
+});
+
+test("saveAttachmentZip validates the attachment", () => {
+  expect(api.saveAttachmentZip({ id: PHISH, attachment: ATTACHMENT })).toBe(true);
+  expect(errorKind(() => api.saveAttachmentZip({ id: PHISH, attachment: "nope" }))).toBe(
+    "not_found",
+  );
+});
+
 test("uploadAttachment answers by hash; unknown attachment is not found", () => {
   const r = api.uploadAttachment({ id: PHISH, attachment: ATTACHMENT }) as {
     kind: string;
@@ -372,6 +391,7 @@ test("every command of the bindings has a handler", () => {
       "getHex",
       "checkUrl",
       "uploadAttachment",
+      "saveAttachmentZip",
       "exportReport",
       "setVtKey",
       "getSettings",

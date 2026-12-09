@@ -37,6 +37,8 @@ export type BodyFinding = {
   openIn: CaseSection | null;
   /** `document.headers` indexes the finding points at. */
   headerIndexes: number[];
+  /** `document.attachments` indexes the finding points at. */
+  attachmentIndexes: number[];
 };
 
 export type HeaderRow = { name: string; value: string; findings: BodyFinding[] };
@@ -227,6 +229,7 @@ export function buildBodyModel(report: Report, safeHtml: string): BodyModel {
     copyText: f.anchors.map((a) => iocValue(a, doc)).find((v) => v !== null) ?? null,
     openIn: openInOf(f.anchors),
     headerIndexes: f.anchors.flatMap((a) => (a.kind === "header" ? [a.index] : [])),
+    attachmentIndexes: f.anchors.flatMap((a) => (a.kind === "attachment" ? [a.index] : [])),
   }));
 
   const headerRows: HeaderRow[] = [...block.entries()]

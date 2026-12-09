@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils";
 import type { LookForItem } from "./headers-model";
 import { TONE_DOT, TONE_TEXT } from "./tone";
 
-type LookForProps = { items: readonly LookForItem[] };
+type LookForProps = { items: readonly LookForItem[]; title?: string };
 
 /** What a clean message would show, and what this one shows. */
-export function LookFor({ items }: LookForProps) {
+export function LookFor({ items, title = strings.headers.lookFor }: LookForProps) {
   return (
     <section aria-labelledby="look-for-title" className="rounded-xl border bg-muted/40 p-6">
       <h3 id="look-for-title" className="font-semibold text-lg">
-        {strings.headers.lookFor}
+        {title}
       </h3>
       <ul className="mt-4 flex flex-col gap-4">
         {items.map((i) => (

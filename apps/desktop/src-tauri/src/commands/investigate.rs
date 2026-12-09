@@ -112,6 +112,23 @@ pub async fn upload_attachment(
     Err(AppError::NotImplemented("upload_attachment".into()))
 }
 
+/// Password of every attachment `.zip`: the malware-sharing convention. It stops accidental opening
+/// and on-access scanners from deleting the sample; it is not meant to keep the file secret.
+pub const ZIP_PASSWORD: &str = "infected";
+
+/// "Save in password-protected .zip": the core opens the save dialog, writes the attachment into an
+/// AES-256 zip protected by [`ZIP_PASSWORD`] and returns `true`, or `false` if the user cancelled.
+/// The attachment is never written unzipped, opened or executed; no path is returned to the UI.
+#[tauri::command]
+#[specta::specta]
+pub async fn save_attachment_zip(
+    id: MessageId,
+    attachment: AttachmentId,
+) -> Result<bool, AppError> {
+    let _ = (id, attachment);
+    Err(AppError::NotImplemented("save_attachment_zip".into()))
+}
+
 /// Opens the save dialog in the core and writes the report. Nothing is returned to the UI.
 #[tauri::command]
 #[specta::specta]
@@ -138,5 +155,13 @@ mod tests {
         assert_eq!(get_hex(request(0)).await.err(), Some(AppError::InvalidInput));
         assert_eq!(get_hex(request(MAX_HEX_ROWS + 1)).await.err(), Some(AppError::InvalidInput));
         assert!(matches!(get_hex(request(MAX_HEX_ROWS)).await, Err(AppError::NotImplemented(_))));
+    }
+
+    #[tokio::test]
+    async fn save_attachment_zip_is_a_stub() {
+        let id = MessageId::try_from("a".repeat(64)).unwrap_or_else(|_| unreachable!());
+        let att = AttachmentId::try_from("6d0c1f0e-8a52-4c1e-9b7d-3f2a5e1c4b90".to_owned())
+            .unwrap_or_else(|_| unreachable!());
+        assert!(matches!(save_attachment_zip(id, att).await, Err(AppError::NotImplemented(_))));
     }
 }
