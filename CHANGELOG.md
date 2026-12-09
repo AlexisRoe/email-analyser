@@ -18,6 +18,7 @@ Home page: open an `.eml`, recent cases, search and filters. Full notes:
 - Search and filters (verdict, label, date); states for empty (demo offer), no match, loading error,
   analysing, failed, importing, import error.
 - Importing one file opens its case; the list refreshes on `analysis-done` (`useAnalysisDoneSync`).
+- Two columns (drop zone | cases) from the `lg` breakpoint, stacked below.
 - Theme tokens `risk`, `caution`, `verified`; Playwright tests for the home page.
 
 ### Removed
