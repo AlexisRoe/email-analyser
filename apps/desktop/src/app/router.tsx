@@ -1,26 +1,53 @@
-import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
-import { AccountsPage } from "@/features/accounts/AccountsPage";
+import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
+import { z } from "zod";
+import { AttachmentsPage } from "@/features/case/AttachmentsPage";
+import { BodyPage } from "@/features/case/BodyPage";
+import { CaseLayout } from "@/features/case/CaseLayout";
+import { HeadersPage } from "@/features/case/HeadersPage";
+import { IocsPage } from "@/features/case/IocsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
-import { MessagePage } from "@/features/message-view/MessagePage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { Layout } from "./Layout";
 
 const rootRoute = createRootRoute({ component: Layout });
 
-const inboxRoute = createRoute({
+const casesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   component: InboxPage,
 });
-const messageRoute = createRoute({
+const caseRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/messages/$id",
-  component: MessagePage,
+  path: "/case/$id",
+  params: { parse: (raw) => ({ id: z.string().min(1).max(128).parse(raw.id) }) },
+  component: CaseLayout,
 });
-const accountsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/accounts",
-  component: AccountsPage,
+const caseIndexRoute = createRoute({
+  getParentRoute: () => caseRoute,
+  path: "/",
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: "/case/$id/body", params });
+  },
+});
+const bodyRoute = createRoute({
+  getParentRoute: () => caseRoute,
+  path: "body",
+  component: BodyPage,
+});
+const headersRoute = createRoute({
+  getParentRoute: () => caseRoute,
+  path: "headers",
+  component: HeadersPage,
+});
+const attachmentsRoute = createRoute({
+  getParentRoute: () => caseRoute,
+  path: "attachments",
+  component: AttachmentsPage,
+});
+const iocsRoute = createRoute({
+  getParentRoute: () => caseRoute,
+  path: "iocs",
+  component: IocsPage,
 });
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -28,7 +55,11 @@ const settingsRoute = createRoute({
   component: SettingsPage,
 });
 
-const routeTree = rootRoute.addChildren([inboxRoute, messageRoute, accountsRoute, settingsRoute]);
+const routeTree = rootRoute.addChildren([
+  casesRoute,
+  caseRoute.addChildren([caseIndexRoute, bodyRoute, headersRoute, attachmentsRoute, iocsRoute]),
+  settingsRoute,
+]);
 
 export const router = createRouter({ routeTree });
 

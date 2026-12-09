@@ -6,6 +6,29 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+App shell v2: top bar, case routes, theme. Replaces the sidebar. Full notes:
+[docs/releases/v0.5.0.md](docs/releases/v0.5.0.md).
+
+### Added
+
+- Routes `/`, `/case/$id/{body,headers,attachments,iocs}` (empty pages), `/settings`.
+- Top bar: logo (case menu on case routes), four case tabs, "Analysis runs on this computer" badge.
+- Theme toggle light/dark/system, persisted in `localStorage`.
+- `src/lib/strings.ts` for UI text.
+- shadcn components: tabs, dialog, dropdown-menu, popover, sheet, table, badge, input, textarea, switch,
+  tooltip, toggle-group, scroll-area, select, sonner. New dependency: `sonner`.
+
+### Changed
+
+- Dark mode is the `.dark` class on `<html>` (was `prefers-color-scheme` only).
+- Coverage excludes generated `src/components/ui/**`; thresholds raised.
+
+### Removed
+
+- Sidebar `AppNav`, `/accounts` and `/messages/$id` stubs.
+
 ## [0.4.0] - 2026-12-09
 
 Report contract v1: the types and stub commands the UI is built against. No analysis logic yet. Full notes:
@@ -170,7 +193,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.0...v0.3.1

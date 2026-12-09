@@ -1,5 +1,6 @@
 import { CircleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { strings } from "@/lib/strings";
 
 type ImportErrorProps = { message: string | null };
 
@@ -9,7 +10,7 @@ export function ImportError({ message }: ImportErrorProps) {
   return (
     <Alert variant="destructive">
       <CircleAlert aria-hidden="true" />
-      <AlertTitle>Import failed</AlertTitle>
+      <AlertTitle>{strings.inbox.importFailed}</AlertTitle>
       <AlertDescription>{message}</AlertDescription>
     </Alert>
   );

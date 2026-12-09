@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/PageHeader";
+import { strings } from "@/lib/strings";
 import { ImportButton } from "./ImportButton";
 import { ImportError } from "./ImportError";
 import { useInbox } from "./use-inbox";
@@ -8,7 +9,7 @@ export function InboxPage() {
   const { importFiles, isImporting, importError } = useInbox();
   return (
     <section>
-      <PageHeader title="Inbox">
+      <PageHeader title={strings.inbox.title}>
         <ImportButton onImport={importFiles} pending={isImporting} />
       </PageHeader>
       <ImportError message={importError} />
