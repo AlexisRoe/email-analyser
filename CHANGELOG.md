@@ -6,6 +6,19 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
+Body tab: the email as the recipient saw it, with numbered highlights and "What stands out". Full notes:
+[docs/releases/v0.9.0.md](docs/releases/v0.9.0.md).
+
+### Added
+
+- Body tab with Rendered, Plain text and Source views. Rendered uses the unchanged sandboxed frame;
+  highlights are CSS on the engine's `data-ea-*` markers, no script in the frame.
+- Email header block (From, Reply-To, To, attachments) and "Detected in headers" chips with numbered badges.
+- "What stands out": all findings numbered in reading order; a badge or finding opens a detail card with
+  defanged evidence, "Why it matters", "Open in …" and "Copy defanged".
+
 ## [0.8.0] - 2026-12-09
 
 Case menu: summary, score ring, your verdict, notes, labels and actions. Full notes:
@@ -265,7 +278,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...v0.6.0

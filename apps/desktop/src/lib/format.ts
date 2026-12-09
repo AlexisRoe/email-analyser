@@ -13,3 +13,8 @@ export function formatCaseDate(iso: string | null, now: Date): string {
   }
   return DAY.format(date);
 }
+
+/** "812 B" or "14.2 KB". */
+export function formatSize(size: number): string {
+  return size < 1024 ? `${size} B` : `${(size / 1024).toFixed(1)} KB`;
+}

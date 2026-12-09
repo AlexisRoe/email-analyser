@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { AuthStatus, CaseMenuData, Label, UserVerdict } from "@/lib/case-menu";
+import { formatSize } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 const t = strings.caseMenu;
@@ -22,10 +23,6 @@ export type CaseMenuActions = {
   onDelete: () => void;
   onClose: () => void;
 };
-
-function kb(size: number): string {
-  return size < 1024 ? `${size} B` : `${(size / 1024).toFixed(1)} KB`;
-}
 
 function authBadge(name: string, status: AuthStatus | null) {
   const value = status ?? "none";
@@ -71,7 +68,7 @@ export function CaseMenuPanel({ data, ...a }: { data: CaseMenuData } & CaseMenuA
           </Row>
           <Row label={t.date}>{data.date}</Row>
           <Row label={t.file} mono>
-            {`${data.file}${data.size === null ? "" : ` · ${kb(data.size)}`} · SHA-256 ${sha}`}
+            {`${data.file}${data.size === null ? "" : ` · ${formatSize(data.size)}`} · SHA-256 ${sha}`}
           </Row>
         </dl>
         <div className="flex flex-wrap gap-2">
