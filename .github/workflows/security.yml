@@ -30,7 +30,7 @@ jobs:
         run: pipx run semgrep==1.187.0 scan --error --metrics=off --config p/default --config p/rust --config p/typescript --config p/react --config p/secrets
 
   changes:
-    # CodeQL Rust takes ~7 min. On pull requests it runs only when Rust code, the Rust
+    # CodeQL Rust is the slowest check. On pull requests it runs only when Rust code, the Rust
     # toolchain/dependencies or this workflow changed; on main, nightly and dispatch always.
     name: detect Rust changes
     runs-on: ubuntu-24.04
@@ -73,6 +73,10 @@ jobs:
     # The job always runs (so the check passes when skipped); only its steps are skipped.
     env:
       RUN: ${{ matrix.language != 'rust' || needs.changes.outputs.rust == 'true' }}
+      RUST: ${{ matrix.language == 'rust' }}
+      # Rust extraction runs `cargo metadata` and every build script / proc macro of ~450 crates
+      # (~2.5 min cold). A persistent target dir + registry cache makes that incremental.
+      CODEQL_EXTRACTOR_RUST_OPTION_CARGO_TARGET_DIR: /tmp/codeql-cargo-target
     steps:
       - if: env.RUN != 'true'
         run: echo "No Rust changes in this pull request; CodeQL Rust runs on main and nightly."
@@ -80,16 +84,44 @@ jobs:
         if: env.RUN == 'true'
         with:
           persist-credentials: false
+      # Restored everywhere, saved only from main (like .github/actions/setup).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: rust-cache
+        if: env.RUN == 'true' && env.RUST == 'true'
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            /tmp/codeql-cargo-target
+          key: codeql-rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: codeql-rust-${{ runner.os }}-
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: env.RUN == 'true'
         with:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-extended
+          # The fuzz crate is a separate nightly-only workspace (libfuzzer-sys builds C++);
+          # loading it adds a second cargo workspace to Rust extraction.
+          config: |
+            paths-ignore:
+              - crates/engine/fuzz
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: env.RUN == 'true'
         with:
           category: /language:${{ matrix.language }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: >-
+          env.RUN == 'true' && env.RUST == 'true' && github.ref == 'refs/heads/main'
+          && steps.rust-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            /tmp/codeql-cargo-target
+          key: ${{ steps.rust-cache.outputs.cache-primary-key }}
 
   osv-scanner:
     name: osv-scanner (lockfiles)
