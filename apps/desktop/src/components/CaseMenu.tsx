@@ -1,13 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, Mail } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { strings } from "@/lib/strings";
 
 function Logo() {
@@ -19,9 +14,15 @@ function Logo() {
   );
 }
 
-/** Logo. On case routes it opens the case menu; elsewhere it links to All cases. */
-export function CaseMenu({ inCase }: { inCase: boolean }) {
-  if (!inCase) {
+type CaseMenuProps = {
+  /** Panel content; `null` outside a case. Receives a `close` callback. */
+  children?: (close: () => void) => ReactNode;
+};
+
+/** Logo. In a case it opens the case menu panel; elsewhere it links to All cases. */
+export function CaseMenu({ children }: CaseMenuProps) {
+  const [open, setOpen] = useState(false);
+  if (!children) {
     return (
       <Button asChild variant="ghost">
         <Link to="/">
@@ -31,28 +32,16 @@ export function CaseMenu({ inCase }: { inCase: boolean }) {
     );
   }
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
         <Button variant="ghost" aria-label={strings.nav.caseMenu}>
           <Logo />
           <ChevronDown aria-hidden="true" />
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72">
-        <DropdownMenuLabel>{strings.nav.goTo}</DropdownMenuLabel>
-        <DropdownMenuItem asChild className="min-h-11 flex-col items-start">
-          <Link to="/">
-            <span>{strings.nav.allCases}</span>
-            <span className="text-muted-foreground text-xs">{strings.nav.allCasesHint}</span>
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild className="min-h-11 flex-col items-start">
-          <Link to="/settings">
-            <span>{strings.nav.settings}</span>
-            <span className="text-muted-foreground text-xs">{strings.nav.settingsHint}</span>
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-[min(60rem,95vw)] p-0">
+        {children(() => setOpen(false))}
+      </PopoverContent>
+    </Popover>
   );
 }

@@ -1,0 +1,166 @@
+import { Link } from "@tanstack/react-router";
+import { CaseLabels } from "@/components/CaseLabels";
+import { CaseNotes } from "@/components/CaseNotes";
+import { ScoreRing } from "@/components/ScoreRing";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import type { AuthStatus, CaseMenuData, Label, UserVerdict } from "@/lib/case-menu";
+import { strings } from "@/lib/strings";
+
+const t = strings.caseMenu;
+
+export type CaseMenuActions = {
+  onUserVerdict: (verdict: UserVerdict | null) => void;
+  onSaveNote: (note: string) => void;
+  onLabels: (labels: Label[]) => void;
+  onExport: () => void;
+  onCopyIocs: () => void;
+  onDownload: () => void;
+  onRunAgain: () => void;
+  onOpenAnother: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+};
+
+function kb(size: number): string {
+  return size < 1024 ? `${size} B` : `${(size / 1024).toFixed(1)} KB`;
+}
+
+function authBadge(name: string, status: AuthStatus | null) {
+  const value = status ?? "none";
+  const bad = value === "fail" || value === "softfail" || value === "permerror";
+  return (
+    <Badge key={name} variant={bad ? "destructive" : "secondary"}>
+      {name} {value}
+    </Badge>
+  );
+}
+
+function Row({ label, children, mono }: { label: string; children: string; mono?: boolean }) {
+  return (
+    <>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={mono ? "break-all font-mono" : "break-words"}>{children}</dd>
+    </>
+  );
+}
+
+const ACTIONS = [
+  ["onExport", t.exportReport],
+  ["onCopyIocs", t.copyIocs],
+  ["onDownload", t.downloadEml],
+  ["onRunAgain", t.runAgain],
+  ["onOpenAnother", t.openAnother],
+] as const;
+
+/** Contents of the case menu. Controlled: data and callbacks via props. */
+export function CaseMenuPanel({ data, ...a }: { data: CaseMenuData } & CaseMenuActions) {
+  const sha = `${data.sha256.slice(0, 4)}…${data.sha256.slice(-4)}`;
+  return (
+    <div className="grid max-h-[80vh] gap-0 overflow-auto md:grid-cols-[1fr_auto_auto]">
+      <div className="flex flex-col gap-4 p-6">
+        <h2 className="text-muted-foreground text-sm">{t.thisEmail}</h2>
+        <p className="break-words font-semibold text-xl">{data.subject || t.noSubject}</p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+          <Row label={t.from} mono>
+            {data.from}
+          </Row>
+          <Row label={t.to} mono>
+            {data.to}
+          </Row>
+          <Row label={t.date}>{data.date}</Row>
+          <Row label={t.file} mono>
+            {`${data.file}${data.size === null ? "" : ` · ${kb(data.size)}`} · SHA-256 ${sha}`}
+          </Row>
+        </dl>
+        <div className="flex flex-wrap gap-2">
+          {authBadge("SPF", data.spf)}
+          {authBadge("DKIM", data.dkim)}
+          {authBadge("DMARC", data.dmarc)}
+          <Badge variant="outline">
+            {t.attachments(data.attachments)} · {t.links(data.links)}
+          </Badge>
+        </div>
+        <div className="flex flex-wrap items-center gap-6 border-t pt-4">
+          <div className="flex items-center gap-3">
+            <ScoreRing score={data.score} verdict={data.verdict} label={t.score(data.score)} />
+            <div>
+              <p className="font-semibold">{strings.verdictText[data.verdict]}</p>
+              <p className="text-muted-foreground text-sm">
+                {t.risks(data.risks)} · {t.cautions(data.cautions)}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-sm">{t.yourVerdict}</span>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={data.userVerdict ?? ""}
+              aria-label={t.yourVerdict}
+              onValueChange={(v) => a.onUserVerdict(v === "" ? null : (v as UserVerdict))}
+            >
+              {(["phishing", "spam", "legitimate"] as const).map((v) => (
+                <ToggleGroupItem key={v} value={v} className="min-h-11">
+                  {t.verdict[v]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+        </div>
+        <div className="grid gap-4 border-t pt-4">
+          <CaseNotes key={data.note} note={data.note} onSave={a.onSaveNote} />
+          <CaseLabels labels={data.labels} onChange={a.onLabels} />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1 border-s bg-muted/40 p-6">
+        <h2 className="mb-2 text-muted-foreground text-sm">{t.actions}</h2>
+        {ACTIONS.map(([key, label]) => (
+          <Button key={key} variant="ghost" className="justify-start" onClick={a[key]}>
+            {label}
+          </Button>
+        ))}
+        <Button variant="ghost" className="justify-start text-destructive" onClick={a.onDelete}>
+          {t.deleteCase}
+        </Button>
+      </div>
+      <div className="flex flex-col gap-1 border-s bg-muted/40 p-6">
+        <h2 className="mb-2 text-muted-foreground text-sm">{strings.nav.goTo}</h2>
+        <NavLink
+          to="/"
+          title={strings.nav.allCases}
+          hint={strings.nav.allCasesHint}
+          onClick={a.onClose}
+        />
+        <NavLink
+          to="/settings"
+          title={strings.nav.settings}
+          hint={strings.nav.settingsHint}
+          onClick={a.onClose}
+        />
+        <Button variant="ghost" className="mt-auto justify-start" onClick={a.onClose}>
+          {strings.nav.closeMenu}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function NavLink(props: {
+  to: "/" | "/settings";
+  title: string;
+  hint: string;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      to={props.to}
+      onClick={props.onClick}
+      className="flex min-h-11 flex-col justify-center rounded-md px-3 py-1 hover:bg-accent"
+    >
+      <span>{props.title}</span>
+      <span className="text-muted-foreground text-xs">{props.hint}</span>
+    </Link>
+  );
+}

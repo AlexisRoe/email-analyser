@@ -15,7 +15,8 @@ Tailwind CSS 4 + shadcn/ui (Radix primitives via `radix-ui`), touch-friendly for
   Excluded from coverage (generated). `next-themes` is not used: `sonner` reads our `useTheme`; no inline `style`.
 - Local edits to primitives: `button` default/`icon` sizes 44 px (`h-11`/`size-11`); `alert` gains `warning`.
 - Not used: shadcn `sidebar` (writes a cookie, global keyboard shortcut, inline styles, 5 extra files).
-  The shell is `components/TopBar.tsx` + `CaseTabs` + `CaseMenu` (`Link`s); all UI text in `lib/strings.ts`.
+  The shell is `components/TopBar.tsx` + `CaseTabs` + `CaseMenu` (a `Popover` panel, `CaseMenuPanel`; wired in `app/CaseMenuConnected.tsx`); all UI text in `lib/strings.ts`.
+  Label colours are `label-*` tokens in `styles.css`.
 
 ## Adding a component
 
