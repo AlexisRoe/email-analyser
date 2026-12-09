@@ -32,8 +32,23 @@ export const strings = {
     title: "All cases",
     open: "Open .eml files…",
     importFailed: "Import failed",
+    empty: "No cases yet.",
+    tryDemo: "Try demo data",
+    demoHint: "Click through the app with made-up emails. Nothing real is read or stored.",
   },
-  settings: { title: "Settings", integrations: "Integrations" },
+  demo: {
+    banner: "Demo data: made-up emails kept in memory only. Reloading resets them.",
+    exit: "Exit demo",
+  },
+  settings: {
+    title: "Settings",
+    integrations: "Integrations",
+    demoTitle: "Demo mode",
+    demoLabel: "Use demo data",
+    demoDescription:
+      "Replaces the app's data with made-up emails so you can try every screen. Nothing real is read, stored or sent. Switching reloads the app.",
+    demoLocked: "Always on in the browser preview.",
+  },
   case: {
     body: "Body",
     headers: "Headers",

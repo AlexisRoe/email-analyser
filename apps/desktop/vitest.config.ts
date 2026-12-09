@@ -21,10 +21,10 @@ export default defineConfig({
       ],
       // Set just below the measured values; raise them as tests are added (docs/dev-setup.md).
       thresholds: {
-        lines: 75,
-        functions: 63,
-        branches: 88,
-        statements: 76,
+        lines: 86,
+        functions: 74,
+        branches: 91,
+        statements: 87,
         // The email iframe is a security boundary: every line, branch and function is tested.
         "src/sandbox/**": { 100: true },
       },
