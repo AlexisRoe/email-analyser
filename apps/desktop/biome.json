@@ -70,11 +70,49 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "src/app/**/*.tsx",
+        "src/components/**",
+        "src/features/**/*.tsx",
+        "!**/*.test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@tauri-apps/api", "@tauri-apps/api/*"],
+                    "message": "Only src/ipc/ may talk to Tauri. Use the hooks in src/ipc/ instead."
+                  },
+                  {
+                    "group": ["@/ipc/*", "**/ipc/*"],
+                    "message": "Views and components get data via props or a hook (features/<name>/use-*.ts, src/hooks/). See docs/agents/frontend.md#views-components-hooks."
+                  },
+                  {
+                    "group": ["**/use-*-store"],
+                    "message": "Zustand stores are read in hooks, not in views or components. See docs/agents/frontend.md#views-components-hooks."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   }
 }

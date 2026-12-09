@@ -12,11 +12,12 @@ General rules: [root AGENTS.md](../../AGENTS.md).
 - React Compiler memoises: no manual `useMemo`/`useCallback`/`memo`.
 - Server data lives in the Query cache; Zustand for UI-only state.
 - Zod validates user input (forms); IPC types come from `bindings.ts` and Rust re-validates.
-- UI primitives: shadcn/ui in `src/components/ui/` → [ui-components.md](../../docs/agents/ui-components.md).
+- UI primitives: shadcn/ui in `src/components/ui/`, add with `just ui-add <name>` → [ui-components.md](../../docs/agents/ui-components.md).
+- Views compose, hooks hold logic, components are controlled (no `ipc/`/store imports; Biome) → [frontend.md](../../docs/agents/frontend.md#views-components-hooks).
 
 ## Conventions
 
-- Components: PascalCase `.tsx` (`InboxPage.tsx`); shadcn primitives keep CLI kebab-case (`components/ui/button.tsx`).
+- Imports: `@/` = `src/`. Components: PascalCase `.tsx` (`InboxPage.tsx`); shadcn primitives keep CLI kebab-case (`components/ui/button.tsx`).
 - Hooks/utilities: kebab-case (`use-message-filter.ts`, `format-date.ts`).
 - Named exports only; props type `<Component>Props` just above the component.
 - Tests next to the file: `Foo.test.tsx`.

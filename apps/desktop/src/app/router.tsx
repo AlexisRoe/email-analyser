@@ -1,8 +1,8 @@
 import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
-import { AccountsPage } from "../features/accounts/AccountsPage";
-import { InboxPage } from "../features/inbox/InboxPage";
-import { MessagePage } from "../features/message-view/MessagePage";
-import { SettingsPage } from "../features/settings/SettingsPage";
+import { AccountsPage } from "@/features/accounts/AccountsPage";
+import { InboxPage } from "@/features/inbox/InboxPage";
+import { MessagePage } from "@/features/message-view/MessagePage";
+import { SettingsPage } from "@/features/settings/SettingsPage";
 import { Layout } from "./Layout";
 
 const rootRoute = createRootRoute({ component: Layout });

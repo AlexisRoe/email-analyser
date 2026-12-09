@@ -25,6 +25,7 @@ decisions: [`docs/adr/`](docs/adr/). Folder-specific rules: [`apps/desktop/AGENT
 - `just test` (Rust + UI), `just engine-test` + `cargo insta review`, `just e2e`, `just coverage`.
 - `just bindings` after changing any command, event or report type.
 - `just dev` full app; `just ui` UI in a browser with mocked IPC.
+- `just ui-add <component>…`: add shadcn/ui components with the pinned CLI → [ui-components.md](docs/agents/ui-components.md).
 - Single test: `cargo nextest run --locked -p <crate> <filter>`; `cd apps/desktop && pnpm exec vitest run <pattern>`.
 
 ## Hard rules (enforcer in brackets)

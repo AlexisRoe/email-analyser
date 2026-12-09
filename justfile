@@ -4,6 +4,8 @@
 set windows-shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
 desktop := "apps/desktop"
+# shadcn/ui CLI version (exact, published ≥ 7 days ago). Single source for `just ui-add`.
+shadcn := "4.23.1"
 
 default:
     @just --list
@@ -29,6 +31,13 @@ dev: bindings
 # UI only, in a browser with mocked IPC (fastest loop, no Rust build)
 ui:
     cd {{desktop}} && pnpm dev:mock
+
+# Add shadcn/ui components with the pinned CLI, e.g. `just ui-add dialog tabs`; review the output (docs/agents/ui-components.md)
+# shadcn 4.x rewrites `cn` imports to the third-party `cn` npm package; we keep our own `@/lib/utils` instead.
+ui-add +components:
+    cd {{desktop}} && pnpm dlx shadcn@{{shadcn}} add {{components}}
+    cd {{desktop}} && node ../../scripts/shadcn-fix-cn.mjs
+    cd {{desktop}} && pnpm exec biome check --write src/components/ui src/lib src/hooks
 
 # Engine tests + snapshot review
 engine-test:
