@@ -32,6 +32,13 @@ dev: bindings
 ui:
     cd {{desktop}} && pnpm dev:mock
 
+# Stop the dev server `just ui` started (listener on the fixed Vite port 5173)
+ui-stop:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    pids=$(lsof -ti tcp:5173 -sTCP:LISTEN || true)
+    if [ -z "$pids" ]; then echo "nothing listening on :5173"; else kill $pids && echo "stopped dev server on :5173"; fi
+
 # Add shadcn/ui components with the pinned CLI, e.g. `just ui-add dialog tabs`; review the output (docs/agents/ui-components.md)
 # shadcn 4.x rewrites `cn` imports to the third-party `cn` npm package; we keep our own `@/lib/utils` instead.
 ui-add +components:

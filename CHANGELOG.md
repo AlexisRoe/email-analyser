@@ -19,6 +19,7 @@ Home page: open an `.eml`, recent cases, search and filters. Full notes:
   analysing, failed, importing, import error.
 - Importing one file opens its case; the list refreshes on `analysis-done` (`useAnalysisDoneSync`).
 - Two columns (drop zone | cases) from the `lg` breakpoint, stacked below.
+- `just ui-stop` stops the dev server started by `just ui`.
 - Theme tokens `risk`, `caution`, `verified`; Playwright tests for the home page.
 
 ### Removed
