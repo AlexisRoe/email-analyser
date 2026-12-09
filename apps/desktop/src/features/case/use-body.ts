@@ -1,8 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useRawEml, useReport, useSafeBody } from "@/ipc/queries";
-import { strings } from "@/lib/strings";
 import {
   type BodyFinding,
   buildBodyModel,
@@ -10,6 +8,7 @@ import {
   plainText,
   withHighlights,
 } from "./body-model";
+import { copyDefanged } from "./copy-defanged";
 
 export type BodyView = "rendered" | "plain" | "source";
 
@@ -50,13 +49,6 @@ export function useBody(id: string) {
     select: (f: BodyFinding) => setSelectedN(f.n),
     clearSelection: () => setSelectedN(null),
     openIn: (section: CaseSection) => navigate({ to: ROUTES[section], params: { id } }),
-    copy: async (text: string) => {
-      try {
-        await navigator.clipboard.writeText(text);
-        toast.success(strings.body.copied);
-      } catch {
-        toast.error(strings.body.copyFailed);
-      }
-    },
+    copy: copyDefanged,
   };
 }
