@@ -6,6 +6,7 @@
 //! message bytes, raw HTML, file paths or secrets.
 
 pub mod app;
+pub mod investigate;
 pub mod messages;
 pub mod settings;
 
@@ -18,6 +19,18 @@ pub(crate) fn collect() -> Commands<tauri::Wry> {
         messages::list_messages,
         messages::get_report,
         messages::get_safe_body,
+        messages::reanalyse,
+        messages::set_user_verdict,
+        messages::set_note,
+        messages::set_labels,
+        messages::delete_messages,
+        investigate::get_headers,
+        investigate::get_hex,
+        investigate::check_url,
+        investigate::upload_attachment,
+        investigate::export_report,
         settings::set_vt_key,
+        settings::get_settings,
+        settings::set_settings,
     ]
 }

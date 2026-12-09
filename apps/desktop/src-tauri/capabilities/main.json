@@ -11,6 +11,18 @@
     "allow-list-messages",
     "allow-get-report",
     "allow-get-safe-body",
-    "allow-set-vt-key"
+    "allow-set-vt-key",
+    "allow-reanalyse",
+    "allow-set-user-verdict",
+    "allow-set-note",
+    "allow-set-labels",
+    "allow-delete-messages",
+    "allow-get-headers",
+    "allow-get-hex",
+    "allow-check-url",
+    "allow-upload-attachment",
+    "allow-export-report",
+    "allow-get-settings",
+    "allow-set-settings"
   ]
 }

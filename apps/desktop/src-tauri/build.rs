@@ -2,8 +2,26 @@
 //! Listing a command in the app manifest means it is DENIED unless a capability file in
 //! `capabilities/` grants it explicitly. Keep this list in sync with `src/commands/mod.rs`.
 
-const COMMANDS: &[&str] =
-    &["app_info", "import_messages", "list_messages", "get_report", "get_safe_body", "set_vt_key"];
+const COMMANDS: &[&str] = &[
+    "app_info",
+    "import_messages",
+    "list_messages",
+    "get_report",
+    "get_safe_body",
+    "set_vt_key",
+    "reanalyse",
+    "set_user_verdict",
+    "set_note",
+    "set_labels",
+    "delete_messages",
+    "get_headers",
+    "get_hex",
+    "check_url",
+    "upload_attachment",
+    "export_report",
+    "get_settings",
+    "set_settings",
+];
 
 fn main() {
     let attributes = tauri_build::Attributes::new()

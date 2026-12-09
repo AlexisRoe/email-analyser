@@ -17,16 +17,40 @@ export const commands = {
 	 */
 	importMessages: (options?: InvokeOptions) => typedError<MessageId[], AppError>(__TAURI_INVOKE("import_messages", undefined, options)),
 	/**  Lists messages from the encrypted store's metadata index. */
-	listMessages: (query: ListQuery_Deserialize, options?: InvokeOptions) => typedError<MessageSummary[], AppError>(__TAURI_INVOKE("list_messages", { query }, options)),
+	listMessages: (query: ListQuery_Deserialize, options?: InvokeOptions) => typedError<MessageSummary_Serialize[], AppError>(__TAURI_INVOKE("list_messages", { query }, options)),
 	/**  Returns the stored report (verdict, findings, auth results). Renders nothing from the email. */
-	getReport: (id: MessageId, options?: InvokeOptions) => typedError<StoredReport, AppError>(__TAURI_INVOKE("get_report", { id }, options)),
+	getReport: (id: MessageId, options?: InvokeOptions) => typedError<StoredReport_Serialize, AppError>(__TAURI_INVOKE("get_report", { id }, options)),
 	/**  Returns sanitised HTML for the sandboxed iframe. Never raw HTML. */
 	getSafeBody: (id: MessageId, options?: InvokeOptions) => typedError<string, AppError>(__TAURI_INVOKE("get_safe_body", { id }, options)),
+	/**  Runs the analysis again (new report revision, `auth_result` untouched). */
+	reanalyse: (id: MessageId, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("reanalyse", { id }, options)),
+	/**  Sets or clears the analyst's own verdict. */
+	setUserVerdict: (id: MessageId, verdict: UserVerdict | null, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_user_verdict", { id, verdict }, options)),
+	/**  Replaces the note of a message (empty string deletes it). */
+	setNote: (id: MessageId, note: string, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_note", { id, note }, options)),
+	/**  Replaces the labels of a message. */
+	setLabels: (id: MessageId, labels: Label[], options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_labels", { id, labels }, options)),
+	/**  Deletes messages and everything derived from them. Returns the number of messages removed. */
+	deleteMessages: (scope: DeleteScope, options?: InvokeOptions) => typedError<number, AppError>(__TAURI_INVOKE("delete_messages", { scope }, options)),
+	/**  Returns all headers with group and flag. */
+	getHeaders: (id: MessageId, options?: InvokeOptions) => typedError<HeaderRow_Serialize[], AppError>(__TAURI_INVOKE("get_headers", { id }, options)),
+	/**  Returns a preformatted window of the raw message or one attachment. */
+	getHex: (request: HexRequest, options?: InvokeOptions) => typedError<HexWindow, AppError>(__TAURI_INVOKE("get_hex", { request }, options)),
+	/**  Explicit "Check URL": looks up the link at `link_index` (query string stripped) on VirusTotal. */
+	checkUrl: (id: MessageId, linkIndex: number, options?: InvokeOptions) => typedError<ReputationEntry, AppError>(__TAURI_INVOKE("check_url", { id, linkIndex }, options)),
+	/**  Explicit upload of one attachment to VirusTotal. */
+	uploadAttachment: (id: MessageId, attachment: AttachmentId, options?: InvokeOptions) => typedError<ReputationEntry, AppError>(__TAURI_INVOKE("upload_attachment", { id, attachment }, options)),
+	/**  Opens the save dialog in the core and writes the report. Nothing is returned to the UI. */
+	exportReport: (id: MessageId, format: ExportFormat, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("export_report", { id, format }, options)),
 	/**
 	 *  Stores the user's VirusTotal API key in the OS keychain. Returns the last four characters
 	 *  for display; the key itself never travels back to the UI.
 	 */
 	setVtKey: (key: string, options?: InvokeOptions) => typedError<string, AppError>(__TAURI_INVOKE("set_vt_key", { key }, options)),
+	/**  Returns the current settings (defaults until stored). */
+	getSettings: (options?: InvokeOptions) => typedError<Settings, AppError>(__TAURI_INVOKE("get_settings", undefined, options)),
+	/**  Replaces the settings after validating every value. */
+	setSettings: (settings: Settings, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_settings", { settings }, options)),
 };
 
 /** Events */
@@ -41,6 +65,20 @@ export type AnalysisDone = {
 };
 
 /**
+ *  Where in the message a finding applies; the UI uses it for highlight badges and "Open in ...".
+ *  Indices refer to the lists in [`ParsedDocument`].
+ */
+export type Anchor = 
+/**  A marker in the sanitised body (`data-ea-anchor="<n>"`). */
+{ kind: "body"; marker: number } | 
+/**  `ParsedDocument::headers[index]`. */
+{ kind: "header"; index: number } | 
+/**  `ParsedDocument::attachments[index]`. */
+{ kind: "attachment"; index: number } | 
+/**  One entry of `ParsedDocument::ioc`. */
+{ kind: "ioc"; ioc: IocKind; index: number };
+
+/**
  *  Error returned to the UI. Deliberately coarse: it never carries paths, message content,
  *  tokens or internal error strings that could leak data into the untrusted zone.
  */
@@ -53,12 +91,280 @@ export type AppInfo = {
 	rules_version: number,
 };
 
+/**  Attachment metadata. `id` equals the `blob.id` of the stored bytes. */
+export type Attachment = Attachment_Serialize | Attachment_Deserialize;
+
+/**  Identifier of an attachment (a UUID, equal to its `blob.id`). Validated on deserialisation. */
+export type AttachmentId = string;
+
+/**  Attachment metadata. `id` equals the `blob.id` of the stored bytes. */
+export type Attachment_Deserialize = {
+	id: string,
+	sha256: string,
+	size: number,
+	/**  As sent; untrusted, never joined into a path. */
+	filename?: string | null,
+	/**  Basename for the save dialog, `None` if nothing usable. */
+	safe_filename?: string | null,
+	/**  From magic bytes; a mismatch with `content_type` is a finding. */
+	detected_type?: string | null,
+	content_type?: string | null,
+	content_transfer_encoding?: string | null,
+	content_disposition?: string | null,
+	content_id?: string | null,
+	charset?: string | null,
+	binary: boolean,
+};
+
+/**  Attachment metadata. `id` equals the `blob.id` of the stored bytes. */
+export type Attachment_Serialize = {
+	id: string,
+	sha256: string,
+	size: number,
+	/**  As sent; untrusted, never joined into a path. */
+	filename: string | null,
+	/**  Basename for the save dialog, `None` if nothing usable. */
+	safe_filename: string | null,
+	/**  From magic bytes; a mismatch with `content_type` is a finding. */
+	detected_type: string | null,
+	content_type: string | null,
+	content_transfer_encoding: string | null,
+	content_disposition: string | null,
+	content_id: string | null,
+	charset: string | null,
+	binary: boolean,
+};
+
+/**  SPF, DKIM, DMARC and ARC results, computed once at import and never silently recomputed. */
+export type AuthResults = {
+	spf: AuthStatus,
+	dkim: AuthStatus,
+	dmarc: AuthStatus,
+	arc: AuthStatus,
+	/**  RFC 3339 time of the check. */
+	checked_at: string,
+};
+
+/**  Result of one authentication check. */
+export type AuthStatus = "pass" | "fail" | "softfail" | "neutral" | "none" | "temperror" | "permerror";
+
+/**  Which body parts exist. */
+export type BodyInfo = BodyInfo_Serialize | BodyInfo_Deserialize;
+
+/**  Which body parts exist. */
+export type BodyInfo_Deserialize = {
+	has_plain: boolean,
+	has_html: boolean,
+	charset_plain?: string | null,
+	charset_html?: string | null,
+};
+
+/**  Which body parts exist. */
+export type BodyInfo_Serialize = {
+	has_plain: boolean,
+	has_html: boolean,
+	charset_plain: string | null,
+	charset_html: string | null,
+};
+
+/**  What `delete_messages` removes. Bulk scopes cascade to every dependent row. */
+export type DeleteScope = 
+/**  These messages (1 to 500). */
+{ scope: "messages"; ids: MessageId[] } | 
+/**  Every message from one sender address. */
+{ scope: "sender"; address: string } | 
+/**  Everything the app stores. */
+{ scope: "all" };
+
+export type DomainIoc = {
+	domain: string,
+	registered_domain: string,
+	punycode: boolean,
+	sources: DomainSource[],
+};
+
+/**  Where a domain was seen. */
+export type DomainSource = "link" | "header";
+
+/**  Export format for a single report. */
+export type ExportFormat = "json";
+
 /**  One observation with its evidence. `code` is a stable identifier (e.g. `link.text_mismatch`). */
 export type Finding = {
 	code: string,
 	severity: Severity,
+	/**  One line for the "What stands out" list. */
 	summary: string,
+	/**  "Why it matters", plain language. */
+	why: string,
+	/**  Evidence, in reading order. May be empty. */
+	anchors: Anchor[],
 };
+
+/**  One header field, in original order (duplicates kept). */
+export type Header = Header_Serialize | Header_Deserialize;
+
+/**  A named group of tracked header names ("edit the list in Settings"). */
+export type HeaderGroup = {
+	name: string,
+	headers: string[],
+};
+
+/**  One row of the "All headers" table with the checks the core ran on it. */
+export type HeaderRow = HeaderRow_Serialize | HeaderRow_Deserialize;
+
+/**  One row of the "All headers" table with the checks the core ran on it. */
+export type HeaderRow_Deserialize = {
+	name: string,
+	value: string,
+	/**  Tracked group name (e.g. "Authentication"), `None` if not in any group. */
+	group?: string | null,
+	/**  Short reason when the header is flagged (e.g. "Reply-To is another domain"). */
+	flag?: string | null,
+};
+
+/**  One row of the "All headers" table with the checks the core ran on it. */
+export type HeaderRow_Serialize = {
+	name: string,
+	value: string,
+	/**  Tracked group name (e.g. "Authentication"), `None` if not in any group. */
+	group: string | null,
+	/**  Short reason when the header is flagged (e.g. "Reply-To is another domain"). */
+	flag: string | null,
+};
+
+/**  One header field, in original order (duplicates kept). */
+export type Header_Deserialize = {
+	name: string,
+	value: string,
+	/**  Base64 of the raw bytes when the value was not valid text. */
+	raw_b64?: string | null,
+};
+
+/**  One header field, in original order (duplicates kept). */
+export type Header_Serialize = {
+	name: string,
+	value: string,
+	/**  Base64 of the raw bytes when the value was not valid text. */
+	raw_b64: string | null,
+};
+
+/**  A highlighted byte range inside a row (e.g. magic bytes). */
+export type HexHighlight = {
+	/**  First byte in the row, 0 to 15. */
+	start: number,
+	len: number,
+};
+
+/**  Window into a blob, in rows of 16 bytes. */
+export type HexRequest = {
+	id: MessageId,
+	source: HexTarget,
+	/**  Index of the first row. */
+	first_row: number,
+	/**  Number of rows, 1 to [`MAX_HEX_ROWS`]. */
+	rows: number,
+};
+
+/**  One preformatted row: the UI never holds raw bytes. */
+export type HexRow = {
+	offset: number,
+	/**  Up to 16 bytes as lower-case hex pairs separated by spaces. */
+	hex: string,
+	/**  Printable ASCII, `.` for everything else. */
+	ascii: string,
+	highlights: HexHighlight[],
+};
+
+/**  What the hex view shows. */
+export type HexTarget = { target: "raw_eml" } | { target: "attachment"; id: AttachmentId };
+
+/**  A window of the blob plus its total size. */
+export type HexWindow = {
+	total_size: number,
+	rows: HexRow[],
+};
+
+export type ImageIoc = ImageIoc_Serialize | ImageIoc_Deserialize;
+
+export type ImageIoc_Deserialize = {
+	src: string,
+	type: ImageType,
+	file_type?: string | null,
+	content_id?: string | null,
+};
+
+export type ImageIoc_Serialize = {
+	src: string,
+	type: ImageType,
+	file_type: string | null,
+	content_id: string | null,
+};
+
+export type ImageType = "remote" | "cid" | "data";
+
+/**  Which kind of indicator an [`Anchor`] points into. */
+export type IocKind = "link" | "domain" | "ip" | "image";
+
+/**  Indicators of compromise. Hrefs and addresses are raw data; the UI defangs them for display. */
+export type Iocs = Iocs_Serialize | Iocs_Deserialize;
+
+/**  Indicators of compromise. Hrefs and addresses are raw data; the UI defangs them for display. */
+export type Iocs_Deserialize = {
+	links: LinkIoc_Deserialize[],
+	domains: DomainIoc[],
+	ips: IpIoc[],
+	images: ImageIoc_Deserialize[],
+};
+
+/**  Indicators of compromise. Hrefs and addresses are raw data; the UI defangs them for display. */
+export type Iocs_Serialize = {
+	links: LinkIoc_Serialize[],
+	domains: DomainIoc[],
+	ips: IpIoc[],
+	images: ImageIoc_Serialize[],
+};
+
+export type IpIoc = {
+	value: string,
+	type: IpType,
+	source: IpSource,
+};
+
+export type IpSource = "received" | "body";
+
+export type IpType = "ipv4" | "ipv6";
+
+/**  A user label on a message. */
+export type Label = {
+	name: string,
+	color: LabelColor,
+};
+
+/**  Label colour. A closed set keeps the UI free of arbitrary CSS values. */
+export type LabelColor = "red" | "orange" | "yellow" | "green" | "blue" | "purple" | "gray";
+
+/**  A link target and the text the reader sees. */
+export type LinkIoc = LinkIoc_Serialize | LinkIoc_Deserialize;
+
+/**  A link target and the text the reader sees. */
+export type LinkIoc_Deserialize = {
+	href: string,
+	text: string,
+	kind: LinkKind,
+	registered_domain?: string | null,
+};
+
+/**  A link target and the text the reader sees. */
+export type LinkIoc_Serialize = {
+	href: string,
+	text: string,
+	kind: LinkKind,
+	registered_domain: string | null,
+};
+
+/**  Where a link was found. */
+export type LinkKind = "anchor" | "form" | "image" | "other";
 
 /**  Cursor-based list request. */
 export type ListQuery = ListQuery_Serialize | ListQuery_Deserialize;
@@ -82,32 +388,200 @@ export type ListQuery_Serialize = {
 export type MessageId = string;
 
 /**  Indexed metadata for the message list. Bodies are not decrypted for the list. */
-export type MessageSummary = {
+export type MessageSummary = MessageSummary_Serialize | MessageSummary_Deserialize;
+
+/**  Indexed metadata for the message list. Bodies are not decrypted for the list. */
+export type MessageSummary_Deserialize = {
 	id: MessageId,
 	status: Status,
 	verdict: Verdict,
+	/**  0 to 100; `None` while analysing. */
+	score?: number | null,
+	subject?: string | null,
+	from?: string | null,
+	/**  RFC 3339. */
+	date?: string | null,
+	size: number,
+	user_verdict?: UserVerdict | null,
+	labels: Label[],
+	has_note: boolean,
+};
+
+/**  Indexed metadata for the message list. Bodies are not decrypted for the list. */
+export type MessageSummary_Serialize = {
+	id: MessageId,
+	status: Status,
+	verdict: Verdict,
+	/**  0 to 100; `None` while analysing. */
+	score: number | null,
+	subject: string | null,
+	from: string | null,
+	/**  RFC 3339. */
+	date: string | null,
+	size: number,
+	user_verdict: UserVerdict | null,
+	labels: Label[],
+	has_note: boolean,
+};
+
+/**  Everything extracted from a message, stored as JSON in `parsed_document.doc`. */
+export type ParsedDocument = ParsedDocument_Serialize | ParsedDocument_Deserialize;
+
+/**  Everything extracted from a message, stored as JSON in `parsed_document.doc`. */
+export type ParsedDocument_Deserialize = {
+	schema: number,
+	headers: Header_Deserialize[],
+	received: ReceivedHop_Deserialize[],
+	attachments: Attachment_Deserialize[],
+	body: BodyInfo_Deserialize,
+	ioc: Iocs_Deserialize,
+};
+
+/**  Everything extracted from a message, stored as JSON in `parsed_document.doc`. */
+export type ParsedDocument_Serialize = {
+	schema: number,
+	headers: Header_Serialize[],
+	received: ReceivedHop_Serialize[],
+	attachments: Attachment_Serialize[],
+	body: BodyInfo_Serialize,
+	ioc: Iocs_Serialize,
+};
+
+/**  One `Received` hop. Hop 0 is closest to the recipient. */
+export type ReceivedHop = ReceivedHop_Serialize | ReceivedHop_Deserialize;
+
+/**  One `Received` hop. Hop 0 is closest to the recipient. */
+export type ReceivedHop_Deserialize = {
+	hop: number,
+	from?: string | null,
+	by?: string | null,
+	via?: string | null,
+	with?: string | null,
+	id?: string | null,
+	for?: string | null,
+	envelope_from?: string | null,
+	envelope_sender?: string | null,
+	date?: string | null,
+	date_utc?: string | null,
+	delay_s?: number | null,
+};
+
+/**  One `Received` hop. Hop 0 is closest to the recipient. */
+export type ReceivedHop_Serialize = {
+	hop: number,
+	from: string | null,
+	by: string | null,
+	via: string | null,
+	with: string | null,
+	id: string | null,
+	for: string | null,
+	envelope_from: string | null,
+	envelope_sender: string | null,
+	date: string | null,
+	date_utc: string | null,
+	delay_s: number | null,
 };
 
 /**  Result of [`crate::analyse`]. */
-export type Report = {
+export type Report = Report_Serialize | Report_Deserialize;
+
+/**  Result of [`crate::analyse`]. */
+export type Report_Deserialize = {
 	engine_version: string,
 	rules_version: number,
 	verdict: Verdict,
 	findings: Finding[],
+	document: ParsedDocument_Deserialize,
 };
 
-/**  Severity of a single finding. */
-export type Severity = "info" | "low" | "medium" | "high";
+/**  Result of [`crate::analyse`]. */
+export type Report_Serialize = {
+	engine_version: string,
+	rules_version: number,
+	verdict: Verdict,
+	findings: Finding[],
+	document: ParsedDocument_Serialize,
+};
+
+/**  One VirusTotal answer (cached for 24 h). */
+export type ReputationEntry = {
+	indicator: string,
+	kind: ReputationKind,
+	malicious: number,
+	suspicious: number,
+	harmless: number,
+	/**  RFC 3339 time of the lookup. */
+	checked_at: string,
+};
+
+/**  What a reputation entry describes. */
+export type ReputationKind = "file_hash" | "domain" | "url";
+
+/**  Retention per data class (concept/data-storage.md). Days, except the reputation cache (hours). */
+export type RetentionSettings = {
+	raw_email_days: number,
+	reports_days: number,
+	sanitised_body_days: number,
+	reputation_cache_hours: number,
+	siem_queue_days: number,
+	logs_days: number,
+};
+
+/**  User-editable settings. Secrets and integration endpoints are not part of it. */
+export type Settings = {
+	retention: RetentionSettings,
+	/**  0 disables auto-lock. */
+	auto_lock_minutes: number,
+	reputation_auto_hash: boolean,
+	reputation_auto_domain: boolean,
+	header_groups: HeaderGroup[],
+};
+
+/**  Severity of a single finding, as the UI colours it: red, yellow, green. */
+export type Severity = 
+/**  Likely malicious or deceptive. */
+"risk" | 
+/**  Unusual; worth a look. */
+"caution" | 
+/**  Checked and fine (e.g. authentication passed). */
+"verified";
 
 /**  Processing state of a message. */
 export type Status = "analysing" | "done" | "failed";
 
 /**  Stored report plus staleness flag. */
-export type StoredReport = {
-	report: Report,
+export type StoredReport = StoredReport_Serialize | StoredReport_Deserialize;
+
+/**  Stored report plus staleness flag. */
+export type StoredReport_Deserialize = {
+	report: Report_Deserialize,
+	auth?: AuthResults | null,
+	reputation: ReputationEntry[],
+	/**  0 to 100, from `scoring::combine`. */
+	score: number,
+	user_verdict?: UserVerdict | null,
+	labels: Label[],
+	note?: string | null,
 	/**  True when engine or rules changed since the report was created; a re-analysis runs. */
 	stale: boolean,
 };
+
+/**  Stored report plus staleness flag. */
+export type StoredReport_Serialize = {
+	report: Report_Serialize,
+	auth: AuthResults | null,
+	reputation: ReputationEntry[],
+	/**  0 to 100, from `scoring::combine`. */
+	score: number,
+	user_verdict: UserVerdict | null,
+	labels: Label[],
+	note: string | null,
+	/**  True when engine or rules changed since the report was created; a re-analysis runs. */
+	stale: boolean,
+};
+
+/**  The analyst's own verdict, independent of the automatic one. */
+export type UserVerdict = "phishing" | "spam" | "legitimate";
 
 /**  Overall verdict for a message. */
 export type Verdict = "unknown" | "clean" | "suspicious" | "phishing" | "malicious";
@@ -153,10 +627,22 @@ function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload:
 export type MockCommandHandlers = {
     appInfo: () => AppInfo | Promise<AppInfo>,
     importMessages: () => MessageId[] | Promise<MessageId[]>,
-    listMessages: (args: { query: ListQuery_Deserialize }) => MessageSummary[] | Promise<MessageSummary[]>,
-    getReport: (args: { id: MessageId }) => StoredReport | Promise<StoredReport>,
+    listMessages: (args: { query: ListQuery_Deserialize }) => MessageSummary_Serialize[] | Promise<MessageSummary_Serialize[]>,
+    getReport: (args: { id: MessageId }) => StoredReport_Serialize | Promise<StoredReport_Serialize>,
     getSafeBody: (args: { id: MessageId }) => string | Promise<string>,
+    reanalyse: (args: { id: MessageId }) => null | Promise<null>,
+    setUserVerdict: (args: { id: MessageId; verdict: UserVerdict | null }) => null | Promise<null>,
+    setNote: (args: { id: MessageId; note: string }) => null | Promise<null>,
+    setLabels: (args: { id: MessageId; labels: Label[] }) => null | Promise<null>,
+    deleteMessages: (args: { scope: DeleteScope }) => number | Promise<number>,
+    getHeaders: (args: { id: MessageId }) => HeaderRow_Serialize[] | Promise<HeaderRow_Serialize[]>,
+    getHex: (args: { request: HexRequest }) => HexWindow | Promise<HexWindow>,
+    checkUrl: (args: { id: MessageId; linkIndex: number }) => ReputationEntry | Promise<ReputationEntry>,
+    uploadAttachment: (args: { id: MessageId; attachment: AttachmentId }) => ReputationEntry | Promise<ReputationEntry>,
+    exportReport: (args: { id: MessageId; format: ExportFormat }) => null | Promise<null>,
     setVtKey: (args: { key: string }) => string | Promise<string>,
+    getSettings: () => Settings | Promise<Settings>,
+    setSettings: (args: { settings: Settings }) => null | Promise<null>,
 };
 
 /**
@@ -188,7 +674,19 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): void 
             case "list_messages": return mockCommandHandler(mockHandlers.listMessages, "list_messages", args);
             case "get_report": return mockCommandHandler(mockHandlers.getReport, "get_report", args);
             case "get_safe_body": return mockCommandHandler(mockHandlers.getSafeBody, "get_safe_body", args);
+            case "reanalyse": return mockCommandHandler(mockHandlers.reanalyse, "reanalyse", args);
+            case "set_user_verdict": return mockCommandHandler(mockHandlers.setUserVerdict, "set_user_verdict", args);
+            case "set_note": return mockCommandHandler(mockHandlers.setNote, "set_note", args);
+            case "set_labels": return mockCommandHandler(mockHandlers.setLabels, "set_labels", args);
+            case "delete_messages": return mockCommandHandler(mockHandlers.deleteMessages, "delete_messages", args);
+            case "get_headers": return mockCommandHandler(mockHandlers.getHeaders, "get_headers", args);
+            case "get_hex": return mockCommandHandler(mockHandlers.getHex, "get_hex", args);
+            case "check_url": return mockCommandHandler(mockHandlers.checkUrl, "check_url", args);
+            case "upload_attachment": return mockCommandHandler(mockHandlers.uploadAttachment, "upload_attachment", args);
+            case "export_report": return mockCommandHandler(mockHandlers.exportReport, "export_report", args);
             case "set_vt_key": return mockCommandHandler(mockHandlers.setVtKey, "set_vt_key", args);
+            case "get_settings": return mockCommandHandler(mockHandlers.getSettings, "get_settings", args);
+            case "set_settings": return mockCommandHandler(mockHandlers.setSettings, "set_settings", args);
             default: throw new Error(`No mock handler registered for command '${cmd}'`);
         }
     }, { shouldMockEvents: true });
