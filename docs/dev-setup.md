@@ -184,6 +184,9 @@ coverage drops below these values:
   PostToolUse hook (`.claude/hooks/format-edited-file.sh`) formats each edited file with Biome
   or rustfmt and never blocks. Personal settings go into `.claude/settings.local.json`
   (git-ignored).
+- Agent instructions: [`AGENTS.md`](../AGENTS.md) at the root and in `apps/desktop/`,
+  `apps/desktop/src-tauri/` and `crates/` (each `CLAUDE.md` imports its `AGENTS.md`); detailed
+  guides in [`docs/agents/`](agents/).
 
 ## Speeding up Rust builds
 
