@@ -6,6 +6,35 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+UI foundation: shadcn/ui initialised, views split into hooks and controlled components. Full notes:
+[docs/releases/v0.3.0.md](docs/releases/v0.3.0.md).
+
+### Added
+
+- shadcn/ui (`apps/desktop/components.json`, style `new-york`): `alert`, `button`, `card`, `separator`
+  primitives, `cn()` in `src/lib/utils.ts`, light/dark theme tokens (incl. `warning`) in `src/styles.css`.
+- `@/` import alias for `apps/desktop/src` (TypeScript, Vite, Vitest).
+- `just ui-add <component>…`: adds shadcn components with the CLI version pinned in `justfile`;
+  `scripts/shadcn-fix-cn.mjs` keeps `cn` imports on `@/lib/utils` instead of the third-party `cn` package.
+- Biome rule: views and components must not import `ipc/` or Zustand stores.
+- Unit tests for the new hooks and components; e2e test for navigation and the VirusTotal notice.
+- Dependencies: `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`,
+  `tw-animate-css` (dev).
+
+### Changed
+
+- UI rebuilt from shadcn primitives and theme tokens (no raw palette colours): `AppNav`, `PageHeader`,
+  Inbox import button and error alert, Settings card. Dark mode follows the OS.
+- Inbox logic moved into `useInbox()`; footer version into `useVersionLabel()`.
+- `WarningBanner` replaced by `SecurityNotice` (`Alert variant="warning"`); `VT_WARNING` moved to
+  `src/lib/notices.ts`, wording unchanged.
+- `Button` default and icon sizes are 44 px for touch.
+- UI coverage thresholds raised (lines 48 %, functions 50 %, branches 85 %, statements 51 %).
+- Agent docs: `docs/agents/ui-components.md` (setup, `just ui-add`), `docs/agents/frontend.md`
+  ("Views, components, hooks"), `apps/desktop/AGENTS.md`, root `AGENTS.md`.
+
 ## [0.2.1] - 2026-12-09
 
 Tooling and docs release, no app changes: coding-agent instructions, Conventional Commits and PR
@@ -94,7 +123,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlexisRoe/email-analyser/releases/tag/v0.1.0

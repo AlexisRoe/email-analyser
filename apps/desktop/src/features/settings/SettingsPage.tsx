@@ -1,11 +1,23 @@
-import { VT_WARNING, WarningBanner } from "../../components/ui/WarningBanner";
+import { PageHeader } from "@/components/PageHeader";
+import { SecurityNotice } from "@/components/SecurityNotice";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { VT_WARNING } from "@/lib/notices";
 
 // Stub: Privacy (retention), Integrations (VirusTotal), SIEM export.
 export function SettingsPage() {
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Settings</h2>
-      <WarningBanner title="VirusTotal">{VT_WARNING}</WarningBanner>
+    <section>
+      <PageHeader title="Settings" />
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h3>Integrations</h3>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SecurityNotice title="VirusTotal">{VT_WARNING}</SecurityNotice>
+        </CardContent>
+      </Card>
     </section>
   );
 }

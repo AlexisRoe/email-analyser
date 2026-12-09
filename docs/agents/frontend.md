@@ -8,12 +8,53 @@ The UI is an **untrusted zone**: assume it may be compromised. It renders; it de
 | -------------------- | --------------------------------------------------------------------- |
 | `app/`               | `App.tsx`, `Layout.tsx`, `router.tsx` (TanStack Router route tree)    |
 | `features/<name>/`   | one folder per feature: page, feature components, hooks, tests        |
-| `components/ui/`     | shadcn/ui primitives + small shared app components ([ui-components.md](ui-components.md)) |
-| `lib/`               | shared helpers (`utils.ts` with `cn`, created by shadcn init)         |
+| `components/`        | shared app components (PascalCase), controlled                        |
+| `components/ui/`     | shadcn/ui primitives ([ui-components.md](ui-components.md))           |
+| `hooks/`             | shared hooks (`use-*.ts`) used by more than one feature or `app/`     |
+| `lib/`               | shared helpers (`utils.ts` with `cn`, `notices.ts`)                   |
 | `ipc/`               | `bindings.ts` (generated), `queries.ts` (hooks), `mocks.ts`           |
 | `sandbox/`           | `SafeEmailFrame.tsx`, the only place email HTML renders               |
 
-A feature imports from `components/`, `lib/`, `ipc/`; never from another feature. Shared code moves up.
+A feature imports from `components/`, `hooks/`, `lib/`, `ipc/`; never from another feature. Shared code moves up.
+Imports outside the own folder use the `@/` alias (`@/components/ui/button`); same folder uses `./`.
+
+## Views, components, hooks
+
+| Layer      | Where                                                  | Does                                                                 |
+| ---------- | ------------------------------------------------------ | -------------------------------------------------------------------- |
+| View       | `features/<name>/<Name>Page.tsx`, `app/Layout.tsx`     | calls hooks, composes components, passes props. No logic, little markup |
+| Hook       | `features/<name>/use-*.ts`, shared: `hooks/use-*.ts`   | all logic: IPC queries/mutations, derived state, stores, side-effect handlers |
+| Component  | `features/<name>/<Name>.tsx`, shared: `components/`    | presentational, **controlled**: data + callbacks via props; own state only for UI (open, hover, draft input) |
+
+- Views and components never import `ipc/` or `use-*-store` (Biome `noRestrictedImports`, tests exempt).
+- A hook returns a small, UI-shaped object (`{ importFiles, isImporting, importError }`), not raw query objects.
+- Tests: hooks with `renderHook` + `queryWrapper()` (`src/test-utils.tsx`) + `mockCommands`;
+  components by role/label with plain props; views via e2e.
+
+```tsx
+// features/inbox/use-inbox.ts
+export function useInbox() {
+  const importMessages = useImportMessages();
+  return {
+    importFiles: () => importMessages.mutate(),
+    isImporting: importMessages.isPending,
+    importError: importMessages.error?.message ?? null,
+  };
+}
+
+// features/inbox/InboxPage.tsx
+export function InboxPage() {
+  const { importFiles, isImporting, importError } = useInbox();
+  return (
+    <section>
+      <PageHeader title="Inbox">
+        <ImportButton onImport={importFiles} pending={isImporting} />
+      </PageHeader>
+      <ImportError message={importError} />
+    </section>
+  );
+}
+```
 
 ## Data
 

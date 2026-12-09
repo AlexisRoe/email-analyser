@@ -13,4 +13,4 @@ Only attachment hashes and registered domains are looked up automatically once a
 
 ## Consequences
 
-`reputation::AutoIndicator` cannot represent URLs or files; warning banner text in `WarningBanner.tsx`.
+`reputation::AutoIndicator` cannot represent URLs or files; warning text in `apps/desktop/src/lib/notices.ts` (shown by `SecurityNotice`).

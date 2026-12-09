@@ -1,18 +1,30 @@
 # UI components (shadcn/ui)
 
-Concept: Tailwind CSS 4 + shadcn/ui (Radix primitives), touch-friendly for iPad.
+Tailwind CSS 4 + shadcn/ui (Radix primitives via `radix-ui`), touch-friendly for iPad.
 
-> **Status:** not initialised yet (no `components.json`, `src/lib/utils.ts`, Radix deps). Init happens in its
-> own PR: `components.json` (style `new-york`, Tailwind 4, aliases `@/components`, `@/lib`), `cn` helper,
-> theme tokens in `src/styles.css`. Until then, follow the rules below for any new component.
+## Setup
+
+- `apps/desktop/components.json`: style `new-york`, base colour `neutral`, CSS variables, icons `lucide`,
+  aliases `@/components`, `@/components/ui`, `@/lib`, `@/lib/utils`, `@/hooks`.
+- `@/` = `apps/desktop/src/` (`tsconfig.json` `paths`, `vite.config.ts` + `vitest.config.ts` `resolve.alias`).
+- `src/lib/utils.ts`: `cn()` (`clsx` + `tailwind-merge`).
+- `src/styles.css`: theme tokens (light; dark via `prefers-color-scheme` or `.dark`), `tw-animate-css`.
+  Extra token: `warning` (Alert `variant="warning"`).
+- Installed primitives: `alert`, `button`, `card`, `separator`.
+- Local edits to primitives: `button` default/`icon` sizes 44 px (`h-11`/`size-11`); `alert` gains `warning`.
+- Not used: shadcn `sidebar` (writes a cookie, global keyboard shortcut, inline styles, 5 extra files).
+  The nav is `components/AppNav.tsx` (`Button asChild` + `Link`).
 
 ## Adding a component
 
-1. Run the CLI at an exact version from `apps/desktop`: `pnpm dlx shadcn@<x.y.z> add <component>`.
-   Never `@latest`. The version must be ≥ 7 days old.
-2. **Review the generated code** like a dependency: no network calls, no `dangerouslySetInnerHTML`, no inline scripts.
-3. New npm deps the CLI adds (`@radix-ui/*`, `lucide-react`, …): pin exactly (`savePrefix: ""`), check `pnpm-lock.yaml`,
-   justify in the PR under "Security and risks".
+1. `just ui-add <component>…` (from anywhere). Uses the CLI version pinned in `justfile` (`shadcn := …`);
+   bump it there only to a version ≥ 7 days old. Never `pnpm dlx shadcn@latest`.
+   The recipe also runs `scripts/shadcn-fix-cn.mjs`: shadcn 4.x rewrites `cn` imports to the third-party
+   `cn` npm package; the script points them back at `@/lib/utils` and removes that package.
+2. **Review the generated code** like a dependency: no network calls, cookies, storage, global listeners,
+   `dangerouslySetInnerHTML`, inline scripts or `style`.
+3. New npm deps the CLI adds: pinned exactly (`savePrefix: ""`); check `pnpm-lock.yaml`; justify in the PR
+   under "Security and risks".
 4. `just check`; commit the component with its first use.
 
 ## Rules
@@ -20,12 +32,16 @@ Concept: Tailwind CSS 4 + shadcn/ui (Radix primitives), touch-friendly for iPad.
 - `src/components/ui/<name>.tsx` (kebab-case, as generated) holds primitives. Edit them freely: we own the code.
   Keep shadcn's API (`variant`, `size`, `asChild`) so docs stay usable.
 - App components compose primitives; they live in `features/<name>/` or, if shared, `components/` (PascalCase).
+  They are controlled: see [frontend.md](frontend.md#views-components-hooks).
 - Styling: Tailwind utility classes + `cn()`; variants via `class-variance-authority` in the primitive. No inline
-  `style`, no CSS-in-JS, no arbitrary colours: use theme tokens (`bg-primary`, `text-muted-foreground`).
+  `style`, no CSS-in-JS, no raw palette colours (`neutral-*`, `red-*`, …): use theme tokens
+  (`bg-primary`, `text-muted-foreground`, `text-warning`). New semantic colour → token in `styles.css`.
 - Dark mode via CSS variables in `src/styles.css`; never hard-code light-only colours.
-- Touch: interactive targets ≥ 44×44 px (`min-h-11 min-w-11`); no hover-only affordances.
-- Accessibility: keep Radix ARIA props and focus handling; every icon-only button gets `aria-label`.
-- Warnings and security notices use `Alert` (migrate `WarningBanner` at init); exact wording from the concept doc.
+- Touch: interactive targets ≥ 44×44 px (`min-h-11 min-w-11`, `Button` default/`icon` sizes); no hover-only affordances.
+- Accessibility: keep Radix ARIA props and focus handling; every icon-only button gets `aria-label`;
+  decorative icons get `aria-hidden="true"`.
+- Warnings and security notices: `components/SecurityNotice.tsx` (`Alert variant="warning"`); exact wording
+  from the concept doc, kept in `src/lib/notices.ts`. Errors: `Alert variant="destructive"`.
 - Never render email content in a component; only `SafeEmailFrame` ([frontend.md](frontend.md#email-content)).
 - Icons: one set only (`lucide-react`, shadcn default).
 

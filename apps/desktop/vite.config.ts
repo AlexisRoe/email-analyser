@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -6,6 +7,7 @@ import { defineConfig } from "vite";
 // Tauri expects a fixed port and must not open a browser or listen on the network.
 export default defineConfig(({ mode }) => ({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   clearScreen: false,
   define: {
     // `just ui` runs the UI in a plain browser with mocked IPC (see src/ipc/mocks.ts).
