@@ -19,6 +19,7 @@ Build one Tauri 2 app with a React UI and a pure-Rust backend for individual use
 | D9  | **Local-first and GDPR by design**, with user-adjustable retention thresholds                              | Data minimisation and storage limitation are settings with safe defaults; nothing leaves the device unless the user enables it.                                                                           |
 | D10 | **No distributed binaries**: the repo ships a build script per platform and users build the app themselves | No app-store review or signing certificates to protect; users run exactly the code they can inspect.                                                                                                      |
 | D11 | **Monorepo**: one `cargo` workspace + `pnpm` workspace, one task runner, pinned toolchains                 | Reproducible builds and a single CI pipeline with one SBOM per ecosystem.                                                                                                                                 |
+| D12 | **One SQLCipher database for all stored data**, blobs included; schemas in [data-storage.md](data-storage.md) | One key, atomic erasure and retention, no unencrypted files next to the DB; dedupe by SHA-256, never by `Message-ID`.                                                                                       |
 
 All framework versions below reflect the state as of December 2026.
 
