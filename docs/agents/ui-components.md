@@ -9,7 +9,7 @@ Tailwind CSS 4 + shadcn/ui (Radix primitives via `radix-ui`), touch-friendly for
 - `@/` = `apps/desktop/src/` (`tsconfig.json` `paths`, `vite.config.ts` + `vitest.config.ts` `resolve.alias`).
 - `src/lib/utils.ts`: `cn()` (`clsx` + `tailwind-merge`).
 - `src/styles.css`: theme tokens (light; dark via `.dark` on `<html>`, set by `hooks/use-theme.ts`), `tw-animate-css`.
-  Extra token: `warning` (Alert `variant="warning"`).
+  Extra tokens: `warning` (Alert `variant="warning"`), `risk`, `caution`, `verified` (+ `-soft`; verdict chips, legend).
 - Installed primitives: `alert`, `badge`, `button`, `card`, `dialog`, `dropdown-menu`, `input`, `popover`,
   `scroll-area`, `select`, `separator`, `sheet`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `toggle(-group)`, `tooltip`.
   Excluded from coverage (generated). `next-themes` is not used: `sonner` reads our `useTheme`; no inline `style`.

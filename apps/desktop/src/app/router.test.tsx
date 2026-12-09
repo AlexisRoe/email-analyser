@@ -1,6 +1,7 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { act, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
+import { mockCommands } from "@/ipc/bindings";
 import { mockMatchMedia, queryWrapper } from "@/test-utils";
 import { router } from "./router";
 
@@ -10,13 +11,16 @@ async function goto(to: string) {
 
 test("every route renders its page inside the shell", async () => {
   mockMatchMedia(false);
+  mockCommands({ listMessages: () => [] });
   const Wrapper = queryWrapper();
   render(
     <Wrapper>
       <RouterProvider router={router} />
     </Wrapper>,
   );
-  expect(await screen.findByRole("heading", { name: "All cases" })).toBeInTheDocument();
+  expect(
+    await screen.findByRole("heading", { name: "Open an email to inspect it" }),
+  ).toBeInTheDocument();
   expect(screen.getByText("Analysis runs on this computer")).toBeInTheDocument();
   expect(screen.queryByRole("navigation", { name: "Case sections" })).not.toBeInTheDocument();
 
