@@ -6,6 +6,15 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-09
+
+Faster CodeQL Rust check. Full notes: [docs/releases/v0.9.1.md](docs/releases/v0.9.1.md).
+
+### Changed
+
+- CI: CodeQL Rust reuses a cached cargo registry and target dir (saved from `main`) and skips the
+  nightly-only fuzz workspace.
+
 ## [0.9.0] - 2026-12-09
 
 Body tab: the email as the recipient saw it, with numbered highlights and "What stands out". Full notes:
@@ -278,7 +287,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.6.0...v0.7.0
