@@ -1,4 +1,4 @@
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import { useRef } from "react";
 import {
   Table,
@@ -40,11 +40,16 @@ export function HeaderTable({ rows, focused }: HeaderTableProps) {
     initialRect: { width: 0, height: 600 },
   });
   const items = virtual ? v.getVirtualItems() : [];
-  const shown = virtual
-    ? items.flatMap((i) => (rows[i.index] ? [{ row: rows[i.index] as Row, i: i.index }] : []))
-    : rows.map((row, i) => ({ row, i }));
-  const top = virtual ? (items[0]?.start ?? 0) : 0;
-  const bottom = virtual ? v.getTotalSize() - (items[items.length - 1]?.end ?? 0) : 0;
+  let shown = rows.map((row, i) => ({ row, i }));
+  let top = 0;
+  let bottom = 0;
+  if (items.length > 0) {
+    const a = items[0] as VirtualItem;
+    const z = items[items.length - 1] as VirtualItem;
+    shown = rows.slice(a.index, z.index + 1).map((row, k) => ({ row, i: a.index + k }));
+    top = a.start;
+    bottom = v.getTotalSize() - z.end;
+  }
 
   if (rows.length === 0) return <p className="px-6 py-8 text-muted-foreground">{t.noMatch}</p>;
   return (
@@ -59,7 +64,7 @@ export function HeaderTable({ rows, focused }: HeaderTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {top > 0 ? <Spacer height={top} /> : null}
+          {virtual ? <Spacer height={top} /> : null}
           {shown.map(({ row: r, i }) => (
             <TableRow
               key={r.index}
@@ -102,7 +107,7 @@ export function HeaderTable({ rows, focused }: HeaderTableProps) {
               </TableCell>
             </TableRow>
           ))}
-          {bottom > 0 ? <Spacer height={bottom} /> : null}
+          {virtual ? <Spacer height={bottom} /> : null}
         </TableBody>
       </Table>
     </div>

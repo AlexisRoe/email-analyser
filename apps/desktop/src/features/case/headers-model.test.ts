@@ -271,3 +271,99 @@ test("durations", () => {
   expect(formatDuration(-1680)).toBe("28 min");
   expect(formatDuration(7200)).toBe("2 h");
 });
+
+test("Defender variants: report-only scores, spam without category, clean, unknown codes", () => {
+  const reportOnly = detect([h("X-Forefront-Antispam-Report", "SCL:6;BCL:5;SFV:SKS;")]);
+  expect(reportOnly.cards[0]?.chips.map((c) => `${c.name} · ${c.text}`)).toEqual([
+    "SCL 6 · spam",
+    "SFV SKS · marked spam before filtering",
+    "BCL 5 · bulk",
+  ]);
+  expect(reportOnly.cards[0]?.title).toBe("Microsoft Defender flagged this as spam");
+  const clean = detect([
+    h("X-Forefront-Antispam-Report", "SCL:1;CAT:NONE;SFV:NSPM;CAT2:x;IPV:XYZ"),
+  ]);
+  expect(clean.cards[0]?.tone).toBe("neutral");
+  expect(clean.cards[0]?.chips.at(-1)).toEqual({ name: "IPV XYZ", text: "XYZ" });
+  const odd = detect([
+    h("X-Forefront-Antispam-Report", "SCL:-1;CAT:ZZZ;SFV:QQ;"),
+    h("X-Microsoft-Antispam", "BCL:9"),
+  ]);
+  expect(odd.cards[0]?.chips.map((c) => c.text)).toEqual(["skipped", "ZZZ", "QQ", "high bulk"]);
+  expect(detect([h("X-MS-Exchange-Organization-SCL", "3")]).cards[0]?.chips[0]?.text).toBe("low");
+  expect(detect([h("X-MS-Exchange-Organization-SCL", "8")]).cards[0]?.chips[0]?.text).toBe(
+    "high-confidence spam",
+  );
+  expect(detect([h("X-Microsoft-Antispam", "BCL:2")]).cards[0]?.chips[0]?.text).toBe("low bulk");
+  expect(detect([h("X-MS-Exchange-Organization-Network-Message-Id", "x")]).cards[0]?.chips).toEqual(
+    [],
+  );
+});
+
+test("forwarded and newsletter variants", () => {
+  const fwd = detect([
+    h("Resent-Sender", "x".repeat(80)),
+    h("Resent-Date", "not a date"),
+    h("References", "<a@b>"),
+  ]).cards.find((c) => c.id === "forwarded");
+  expect(fwd?.description).toMatch(/^x{59}… resent the original message\. The original/);
+  expect(fwd?.description).not.toContain("conversation");
+  expect(fwd?.chips[1]).toEqual({ name: "Resent-Date", text: "not a date" });
+  const noDate = detect([
+    h("X-Forwarded-To", "a@b"),
+    h("Resent-Date", "Wed, 2 Dec 2026 08:28:00 +0000"),
+  ]);
+  const card = noDate.cards.find((c) => c.id === "forwarded");
+  expect(card?.description).toMatch(/^Someone resent the original message on /);
+  expect(card?.chips[1]?.text).not.toContain("later");
+  const news = detect([h("List-Unsubscribe", "<mailto:u@l.example>"), h("List-Id", "<l>")])
+    .cards[0];
+  expect(news?.chips[0]).toEqual({ name: "List-Unsubscribe", text: "present" });
+  const onlyPrecedence = detect([h("Precedence", "list")]).cards[0];
+  expect(onlyPrecedence?.chips.map((c) => c.name)).toEqual(["Precedence", "List-Id"]);
+  expect(detect([h("Precedence", "first-class")]).cards).toEqual([]);
+});
+
+test("group sort puts ungrouped last; hops tolerate missing fields", () => {
+  const rows = tableRows([h("A", "1"), h("B", "2", "G"), h("C", "3"), h("D", "4", "G")], []);
+  const f: HeaderFilter = {
+    search: "",
+    selected: [],
+    customs: [],
+    flaggedOnly: false,
+    sort: "group",
+  };
+  expect(filterRows(rows, f).map((r) => r.name)).toEqual(["B", "D", "A", "C"]);
+  expect(routeHops([{ hop: 0, delay_s: 0 } as ReceivedHop])).toEqual([
+    { step: 1, from: null, by: null, with: null, date: null, delay: "0 s" },
+  ]);
+});
+
+test("what to look for: softer results", () => {
+  const items = lookFor(
+    [
+      h("From", "a@Mail.Example."),
+      h("Reply-To", "b@mail.example"),
+      h("Received", "by mx.example; Wed, 2 Dec 2026 08:14:09 +0000"),
+      h("Date", "Wed, 2 Dec 2026 07:00:00 +0000"),
+    ],
+    [hop(0, "Wed, 2 Dec 2026 08:14:09 +0000")],
+    { spf: "neutral", dkim: "pass", dmarc: "none", arc: "pass", checked_at: "" },
+    { present: false, verdict: null },
+  );
+  expect(items.map((i) => [i.id, i.tone, i.result])).toEqual([
+    ["domains", "verified", "1 domain"],
+    ["auth", "caution", "SPF neutral, DMARC none"],
+    ["rdns", "caution", "None"],
+    ["date", "caution", "1 h apart"],
+    ["scanners", "neutral", "no scanner headers"],
+  ]);
+});
+
+test("glob and domain edge cases", () => {
+  expect(globMatch("x-*-y-*", "x-a-b")).toBe(false);
+  expect(
+    lookFor([h("From", "undisclosed-recipients:;")], [], null, { present: false, verdict: null })[0]
+      ?.id,
+  ).toBe("auth");
+});

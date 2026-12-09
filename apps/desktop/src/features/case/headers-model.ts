@@ -127,16 +127,18 @@ function defender(rows: readonly HeaderField[]): { chips: Chip[]; verdict: strin
   const ipv = report.get("IPV")?.toUpperCase();
   const authAs = first(rows, "x-ms-exchange-organization-authas");
 
+  const catText = cat ? (m.cat[cat] ?? cat) : "";
+
   const chips: Chip[] = [];
   if (scl !== null) chips.push({ name: `SCL ${scl}`, text: m.scl(scl) });
-  if (cat) chips.push({ name: `CAT ${cat}`, text: m.cat[cat] ?? cat });
+  if (cat) chips.push({ name: `CAT ${cat}`, text: catText });
   if (sfv) chips.push({ name: `SFV ${sfv}`, text: m.sfv[sfv] ?? sfv });
   if (bcl !== null) chips.push({ name: `BCL ${bcl}`, text: m.bcl(bcl) });
   if (ipv) chips.push({ name: `IPV ${ipv}`, text: m.ipv[ipv] ?? ipv });
   if (authAs) chips.push({ name: "AuthAs", text: short(authAs, 30) });
 
   let verdict: string | null = null;
-  if (cat && MS_FLAGGED_CATS.has(cat)) verdict = m.cat[cat] ?? cat;
+  if (cat && MS_FLAGGED_CATS.has(cat)) verdict = catText;
   else if ((scl !== null && scl >= 5) || (sfv && MS_SPAM_SFV.has(sfv))) verdict = t.spam;
   return { chips, verdict };
 }
@@ -361,20 +363,21 @@ export function parsePatterns(input: string): string[] | null {
 export function globMatch(pattern: string, name: string): boolean {
   const n = lower(name);
   const parts = pattern.split("*");
-  if (parts.length === 1) return n === pattern;
-  const head = parts[0] ?? "";
-  const tail = parts[parts.length - 1] ?? "";
-  if (!n.startsWith(head) || n.length < head.length + tail.length || !n.endsWith(tail))
-    return false;
-  let pos = head.length;
-  const end = n.length - tail.length;
-  for (const mid of parts.slice(1, -1)) {
-    if (mid === "") continue;
-    const at = n.indexOf(mid, pos);
-    if (at < 0 || at + mid.length > end) return false;
-    pos = at + mid.length;
+  let pos = 0;
+  for (const [i, part] of parts.entries()) {
+    if (i === 0) {
+      if (!n.startsWith(part)) return false;
+      pos = part.length;
+    } else if (i === parts.length - 1) {
+      return n.length - part.length >= pos && n.endsWith(part);
+    } else {
+      const at = n.indexOf(part, pos);
+      if (at < 0) return false;
+      pos = at + part.length;
+    }
   }
-  return true;
+  // No `*`: the whole name must match.
+  return n.length === pos;
 }
 
 export type SortKey = "order" | "name" | "group" | "flagged";
@@ -471,19 +474,18 @@ export type LookForItem = { id: string; tone: Tone; expect: string; result: stri
 
 function domainOf(value: string | null): string | null {
   if (value === null) return null;
-  const all = [...value.matchAll(/@([A-Za-z0-9.-]+)/g)];
-  const d = all[all.length - 1]?.[1];
-  return d ? lower(d).replace(/\.$/, "") : null;
+  const d = [...value.matchAll(/@([A-Za-z0-9.-]+)/g)].at(-1)?.[1];
+  return d === undefined ? null : lower(d).replace(/\.$/, "");
 }
 
 /** "SPF and DMARC fail, DKIM none". */
 function authSummary(checks: readonly AuthCheck[]): string {
-  const byStatus = new Map<AuthStatus, string[]>();
-  for (const c of checks) {
-    if (c.status !== "pass") byStatus.set(c.status, [...(byStatus.get(c.status) ?? []), c.label]);
-  }
-  return [...byStatus]
-    .map(([status, labels]) => `${labels.join(" and ")} ${t.authStatus[status]}`)
+  const statuses = [...new Set(checks.map((c) => c.status))];
+  return statuses
+    .map((status) => {
+      const labels = checks.filter((c) => c.status === status).map((c) => c.label);
+      return `${labels.join(" and ")} ${t.authStatus[status]}`;
+    })
     .join(", ");
 }
 
