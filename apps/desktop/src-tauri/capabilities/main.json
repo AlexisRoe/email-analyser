@@ -21,6 +21,7 @@
     "allow-get-hex",
     "allow-check-url",
     "allow-upload-attachment",
+    "allow-save-attachment-zip",
     "allow-export-report",
     "allow-get-settings",
     "allow-set-settings"

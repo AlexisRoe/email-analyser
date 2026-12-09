@@ -19,6 +19,7 @@ const ALLOWED_COMMANDS = new Set([
   "get_hex",
   "check_url",
   "upload_attachment",
+  "save_attachment_zip",
   "export_report",
   "get_settings",
   "set_settings",

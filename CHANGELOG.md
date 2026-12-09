@@ -6,6 +6,33 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-09
+
+Attachments tab: what each file claims to be and actually is, a paged hex view and the export contract.
+Full notes: [docs/releases/v0.11.0.md](docs/releases/v0.11.0.md).
+
+### Added
+
+- Attachments tab: filter strip (All, one chip per file), one card per attachment with "Claims to be",
+  "Actually is", "Shown as" (inline, `cid:`), size, SHA-256, "Disguised file type" / "Type verified"
+  (declared type, name and sniffed type must agree; double extensions like `.pdf.html` count),
+  reputation badge placeholder, "Copy hash".
+- "Inspect contents": hex dialog, 256 rows (4 KiB) per page from `get_hex`, virtualised, file
+  signature highlighted, rows rendered as text only.
+- "Save in password-protected .zip": new stub command `save_attachment_zip` (core opens the save
+  dialog, AES zip, password `infected`; returns only saved/cancelled). Granted in `build.rs`,
+  `capabilities/main.json`, `isolation/index.js`.
+- Right panel: "Findings in Attachments" (numbered as on the Body tab, detail card, "Open in
+  Attachments" filters to the file) and "What to look for" (type matches name, double extensions,
+  hash reputation).
+- Demo: `saveAttachmentZip`, magic-byte highlight in `getHex`, phishing attachment padded past one hex page.
+- [ADR 0015](docs/adr/0015-hex-view-and-attachment-zip.md): hex row contract and zip export; threat
+  model and data-storage concept updated.
+
+### Fixed
+
+- e2e "case menu leads to All cases" used a case that does not exist and the old menu role.
+
 ## [0.10.0] - 2026-12-09
 
 Headers tab: what the headers reveal, the route the email took and every header in a filterable table.
@@ -311,7 +338,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.8.0...v0.9.0

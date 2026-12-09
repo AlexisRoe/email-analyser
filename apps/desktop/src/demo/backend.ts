@@ -24,6 +24,8 @@ const MAX_HEX_ROWS = 256;
 const MAX_LIST = 500;
 const MAX_KEY_LEN = 128;
 const ROW_BYTES = 16;
+/** Magic bytes the demo highlights in row 0 of an attachment (the core uses its type sniffer). */
+const MAGIC = ["%PDF-", "<html", "PK\u0003\u0004", "\u0089PNG"];
 
 export type DemoBackendOptions = {
   /** Where settings persist. Default: `localStorage`. */
@@ -133,7 +135,12 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
     return entry;
   };
 
-  const hexWindow = (bytes: Uint8Array, firstRow: number, rows: number): HexWindow => {
+  const magicLen = (bytes: Uint8Array): number => {
+    const head = String.fromCharCode(...bytes.slice(0, 8)).toLowerCase();
+    return MAGIC.find((m) => head.startsWith(m.toLowerCase()))?.length ?? 0;
+  };
+
+  const hexWindow = (bytes: Uint8Array, firstRow: number, rows: number, magic = 0): HexWindow => {
     const out: HexWindow["rows"] = [];
     for (let row = firstRow; row < firstRow + rows; row++) {
       const offset = row * ROW_BYTES;
@@ -145,7 +152,7 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
         ascii: [...chunk]
           .map((b) => (b >= 0x20 && b <= 0x7e ? String.fromCharCode(b) : "."))
           .join(""),
-        highlights: [],
+        highlights: row === 0 && magic > 0 ? [{ start: 0, len: magic }] : [],
       });
     }
     return { total_size: bytes.length, rows: out };
@@ -243,7 +250,16 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
       }
       const content = entry.data.attachmentContent[request.source.id];
       if (content === undefined) fail("not_found");
-      return hexWindow(encoder.encode(content), request.first_row, request.rows);
+      const bytes = encoder.encode(content);
+      return hexWindow(bytes, request.first_row, request.rows, magicLen(bytes));
+    },
+
+    // No save dialog in demo: validates like the real command and reports "saved".
+    saveAttachmentZip: ({ id, attachment }: { id: MessageId; attachment: AttachmentId }) => {
+      const entry = findDone(id);
+      const found = entry.data.report.report.document.attachments.some((a) => a.id === attachment);
+      if (!found) fail("not_found");
+      return true;
     },
 
     checkUrl: ({ id, linkIndex }) => {

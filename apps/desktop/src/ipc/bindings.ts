@@ -40,6 +40,12 @@ export const commands = {
 	checkUrl: (id: MessageId, linkIndex: number, options?: InvokeOptions) => typedError<ReputationEntry, AppError>(__TAURI_INVOKE("check_url", { id, linkIndex }, options)),
 	/**  Explicit upload of one attachment to VirusTotal. */
 	uploadAttachment: (id: MessageId, attachment: AttachmentId, options?: InvokeOptions) => typedError<ReputationEntry, AppError>(__TAURI_INVOKE("upload_attachment", { id, attachment }, options)),
+	/**
+	 *  "Save in password-protected .zip": the core opens the save dialog, writes the attachment into an
+	 *  AES-256 zip protected by [`ZIP_PASSWORD`] and returns `true`, or `false` if the user cancelled.
+	 *  The attachment is never written unzipped, opened or executed; no path is returned to the UI.
+	 */
+	saveAttachmentZip: (id: MessageId, attachment: AttachmentId, options?: InvokeOptions) => typedError<boolean, AppError>(__TAURI_INVOKE("save_attachment_zip", { id, attachment }, options)),
 	/**  Opens the save dialog in the core and writes the report. Nothing is returned to the UI. */
 	exportReport: (id: MessageId, format: ExportFormat, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("export_report", { id, format }, options)),
 	/**
@@ -639,6 +645,7 @@ export type MockCommandHandlers = {
     getHex: (args: { request: HexRequest }) => HexWindow | Promise<HexWindow>,
     checkUrl: (args: { id: MessageId; linkIndex: number }) => ReputationEntry | Promise<ReputationEntry>,
     uploadAttachment: (args: { id: MessageId; attachment: AttachmentId }) => ReputationEntry | Promise<ReputationEntry>,
+    saveAttachmentZip: (args: { id: MessageId; attachment: AttachmentId }) => boolean | Promise<boolean>,
     exportReport: (args: { id: MessageId; format: ExportFormat }) => null | Promise<null>,
     setVtKey: (args: { key: string }) => string | Promise<string>,
     getSettings: () => Settings | Promise<Settings>,
@@ -683,6 +690,7 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): void 
             case "get_hex": return mockCommandHandler(mockHandlers.getHex, "get_hex", args);
             case "check_url": return mockCommandHandler(mockHandlers.checkUrl, "check_url", args);
             case "upload_attachment": return mockCommandHandler(mockHandlers.uploadAttachment, "upload_attachment", args);
+            case "save_attachment_zip": return mockCommandHandler(mockHandlers.saveAttachmentZip, "save_attachment_zip", args);
             case "export_report": return mockCommandHandler(mockHandlers.exportReport, "export_report", args);
             case "set_vt_key": return mockCommandHandler(mockHandlers.setVtKey, "set_vt_key", args);
             case "get_settings": return mockCommandHandler(mockHandlers.getSettings, "get_settings", args);

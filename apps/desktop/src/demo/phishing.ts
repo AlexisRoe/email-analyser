@@ -5,7 +5,11 @@ import type { DemoCase } from "./types";
 const ATTACHMENT_ID = "6d0c1f0e-8a52-4c1e-9b7d-3f2a5e1c4b90";
 const ATTACHMENT_NAME = "Payslip_Nov2026.pdf.html";
 // Inert text: a real file of this kind would hold a fake login form.
-const ATTACHMENT_CONTENT = "<html><body>Synthetic demo attachment. Not a real file.</body></html>";
+// Padded past one hex page (4 KiB) so the demo shows paging.
+const ATTACHMENT_CONTENT = `<html><body>Synthetic demo attachment. Not a real file.</body></html>\n${Array.from(
+  { length: 160 },
+  (_, i) => `<!-- inert padding line ${String(i).padStart(3, "0")} -->\n`,
+).join("")}`;
 
 const headers = headerRows([
   [

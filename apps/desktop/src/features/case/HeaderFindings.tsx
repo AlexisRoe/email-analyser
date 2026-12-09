@@ -2,17 +2,27 @@ import { strings } from "@/lib/strings";
 import type { BodyFinding } from "./body-model";
 import { FindingBadge } from "./FindingBadge";
 
-type HeaderFindingsProps = { findings: readonly BodyFinding[]; onSelect: (f: BodyFinding) => void };
+type HeaderFindingsProps = {
+  findings: readonly BodyFinding[];
+  onSelect: (f: BodyFinding) => void;
+  /** Heading and count text; default: the Headers tab's. */
+  title?: string;
+  count?: (n: number) => string;
+};
 
-/** Findings that point at headers, numbered as on the Body tab. */
-export function HeaderFindings({ findings, onSelect }: HeaderFindingsProps) {
-  const t = strings.headers;
+/** Findings that point at one area (default: headers), numbered as on the Body tab. */
+export function HeaderFindings({
+  findings,
+  onSelect,
+  title = strings.headers.findingsTitle,
+  count = strings.headers.findingsCount,
+}: HeaderFindingsProps) {
   return (
     <section aria-labelledby="header-findings-title">
       <h3 id="header-findings-title" className="font-semibold text-lg">
-        {t.findingsTitle}
+        {title}
       </h3>
-      <p className="text-muted-foreground text-sm">{t.findingsCount(findings.length)}</p>
+      <p className="text-muted-foreground text-sm">{count(findings.length)}</p>
       {findings.length > 0 ? (
         <ol className="mt-4 divide-y border-t">
           {findings.map((f) => (

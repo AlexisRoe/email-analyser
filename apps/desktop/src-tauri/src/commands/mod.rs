@@ -28,6 +28,7 @@ pub(crate) fn collect() -> Commands<tauri::Wry> {
         investigate::get_hex,
         investigate::check_url,
         investigate::upload_attachment,
+        investigate::save_attachment_zip,
         investigate::export_report,
         settings::set_vt_key,
         settings::get_settings,
