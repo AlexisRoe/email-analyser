@@ -1,5 +1,6 @@
 import { FileUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { strings } from "@/lib/strings";
 
 type ImportButtonProps = { onImport: () => void; pending: boolean };
 
@@ -8,7 +9,7 @@ export function ImportButton({ onImport, pending }: ImportButtonProps) {
   return (
     <Button onClick={onImport} disabled={pending}>
       <FileUp aria-hidden="true" />
-      Open .eml files…
+      {strings.inbox.open}
     </Button>
   );
 }

@@ -8,12 +8,14 @@ Tailwind CSS 4 + shadcn/ui (Radix primitives via `radix-ui`), touch-friendly for
   aliases `@/components`, `@/components/ui`, `@/lib`, `@/lib/utils`, `@/hooks`.
 - `@/` = `apps/desktop/src/` (`tsconfig.json` `paths`, `vite.config.ts` + `vitest.config.ts` `resolve.alias`).
 - `src/lib/utils.ts`: `cn()` (`clsx` + `tailwind-merge`).
-- `src/styles.css`: theme tokens (light; dark via `prefers-color-scheme` or `.dark`), `tw-animate-css`.
+- `src/styles.css`: theme tokens (light; dark via `.dark` on `<html>`, set by `hooks/use-theme.ts`), `tw-animate-css`.
   Extra token: `warning` (Alert `variant="warning"`).
-- Installed primitives: `alert`, `button`, `card`, `separator`.
+- Installed primitives: `alert`, `badge`, `button`, `card`, `dialog`, `dropdown-menu`, `input`, `popover`,
+  `scroll-area`, `select`, `separator`, `sheet`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `toggle(-group)`, `tooltip`.
+  Excluded from coverage (generated). `next-themes` is not used: `sonner` reads our `useTheme`; no inline `style`.
 - Local edits to primitives: `button` default/`icon` sizes 44 px (`h-11`/`size-11`); `alert` gains `warning`.
 - Not used: shadcn `sidebar` (writes a cookie, global keyboard shortcut, inline styles, 5 extra files).
-  The nav is `components/AppNav.tsx` (`Button asChild` + `Link`).
+  The shell is `components/TopBar.tsx` + `CaseTabs` + `CaseMenu` (`Link`s); all UI text in `lib/strings.ts`.
 
 ## Adding a component
 
