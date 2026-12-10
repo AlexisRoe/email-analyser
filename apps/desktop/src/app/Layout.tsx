@@ -11,6 +11,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { strings } from "@/lib/strings";
 import { AppMenuConnected } from "./AppMenuConnected";
 import { CaseMenuConnected } from "./CaseMenuConnected";
+import { NotesDrawerConnected } from "./NotesDrawerConnected";
 
 export function Layout() {
   const caseTabs = useCaseTabs();
@@ -38,6 +39,7 @@ export function Layout() {
             <PageNav to="/accounts" label={strings.nav.accounts} icon={Users} />
           ) : undefined
         }
+        end={caseTabs ? <NotesDrawerConnected id={caseTabs.id} /> : undefined}
       />
       <main className="flex-1 overflow-auto p-6">
         <Outlet />

@@ -31,6 +31,35 @@ impl From<AttachmentId> for String {
     }
 }
 
+/// Identifier of a case note (a UUID). Validated on deserialisation.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[serde(try_from = "String", into = "String")]
+#[specta(transparent)]
+pub struct NoteId(String);
+
+impl TryFrom<String> for NoteId {
+    type Error = &'static str;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        if is_uuid(&value) { Ok(Self(value)) } else { Err("invalid note id") }
+    }
+}
+
+impl From<NoteId> for String {
+    fn from(id: NoteId) -> Self {
+        id.0
+    }
+}
+
+/// One dated note on a message: Markdown written by the analyst, kept on this computer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct Note {
+    pub id: NoteId,
+    /// RFC 3339, set by the core when the note is added.
+    pub created: String,
+    pub text: String,
+}
+
 /// Mail provider of a connected account (concept: Mail sources).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
@@ -166,6 +195,13 @@ mod tests {
         for bad in ["", "abc", "../../etc/passwd", &"A".repeat(36), &"a".repeat(37)] {
             assert!(AttachmentId::try_from(bad.to_owned()).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn note_id_accepts_uuid_only() {
+        assert!(NoteId::try_from("123e4567-e89b-12d3-a456-426614174000".to_owned()).is_ok());
+        assert!(NoteId::try_from("../x".to_owned()).is_err());
+        assert!(NoteId::try_from(String::new()).is_err());
     }
 
     #[test]

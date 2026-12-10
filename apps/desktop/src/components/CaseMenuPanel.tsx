@@ -1,21 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { CaseLabels } from "@/components/CaseLabels";
-import { CaseNotes } from "@/components/CaseNotes";
 import { ScoreRing } from "@/components/ScoreRing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { AuthStatus, CaseMenuData, Label, UserVerdict } from "@/lib/case-menu";
+import type { AuthStatus, CaseMenuData } from "@/lib/case-menu";
 import { formatSize } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 const t = strings.caseMenu;
 
 export type CaseMenuActions = {
-  onUserVerdict: (verdict: UserVerdict | null) => void;
-  onSaveNote: (note: string) => void;
-  onLabels: (labels: Label[]) => void;
   onExport: () => void;
   onCopyIocs: () => void;
   onDownload: () => void;
@@ -56,7 +50,7 @@ const ACTIONS = [
 export function CaseMenuPanel({ data, onClose, ...a }: { data: CaseMenuData } & CaseMenuActions) {
   return (
     <MenuPanel actions={a} onClose={onClose}>
-      <CaseSummary data={data} {...a} />
+      <CaseSummary data={data} />
     </MenuPanel>
   );
 }
@@ -124,10 +118,7 @@ export function MenuPanel({ children, actions, onClose }: MenuPanelProps) {
   );
 }
 
-function CaseSummary({
-  data,
-  ...a
-}: { data: CaseMenuData } & Pick<CaseMenuActions, "onUserVerdict" | "onSaveNote" | "onLabels">) {
+function CaseSummary({ data }: { data: CaseMenuData }) {
   const sha = `${data.sha256.slice(0, 4)}…${data.sha256.slice(-4)}`;
   return (
     <>
@@ -153,36 +144,14 @@ function CaseSummary({
           {t.attachments(data.attachments)} · {t.links(data.links)}
         </Badge>
       </div>
-      <div className="flex flex-wrap items-center gap-6 border-t pt-4">
-        <div className="flex items-center gap-3">
-          <ScoreRing score={data.score} verdict={data.verdict} label={t.score(data.score)} />
-          <div>
-            <p className="font-semibold">{strings.verdictText[data.verdict]}</p>
-            <p className="text-muted-foreground text-sm">
-              {t.risks(data.risks)} · {t.cautions(data.cautions)}
-            </p>
-          </div>
+      <div className="flex items-center gap-3 border-t pt-4">
+        <ScoreRing score={data.score} verdict={data.verdict} label={t.score(data.score)} />
+        <div>
+          <p className="font-semibold">{strings.verdictText[data.verdict]}</p>
+          <p className="text-muted-foreground text-sm">
+            {t.risks(data.risks)} · {t.cautions(data.cautions)}
+          </p>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-muted-foreground text-sm">{t.yourVerdict}</span>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            value={data.userVerdict ?? ""}
-            aria-label={t.yourVerdict}
-            onValueChange={(v) => a.onUserVerdict(v === "" ? null : (v as UserVerdict))}
-          >
-            {(["phishing", "spam", "legitimate"] as const).map((v) => (
-              <ToggleGroupItem key={v} value={v} className="min-h-11">
-                {t.verdict[v]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-      </div>
-      <div className="grid gap-4 border-t pt-4">
-        <CaseNotes key={data.note} note={data.note} onSave={a.onSaveNote} />
-        <CaseLabels labels={data.labels} onChange={a.onLabels} />
       </div>
     </>
   );

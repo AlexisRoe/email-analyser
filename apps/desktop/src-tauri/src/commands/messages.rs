@@ -5,7 +5,8 @@ use specta::Type;
 
 use crate::AppError;
 use crate::model::{
-    AccountId, AuthResults, Label, MAX_LABELS, MAX_NOTE_CHARS, ReputationEntry, UserVerdict,
+    AccountId, AuthResults, Label, MAX_LABELS, MAX_NOTE_CHARS, Note, NoteId, ReputationEntry,
+    UserVerdict,
 };
 
 /// Opaque message identifier (lower-case hex SHA-256 of the raw message).
@@ -76,7 +77,8 @@ pub struct StoredReport {
     pub score: u8,
     pub user_verdict: Option<UserVerdict>,
     pub labels: Vec<Label>,
-    pub note: Option<String>,
+    /// Newest first.
+    pub notes: Vec<Note>,
     /// True when engine or rules changed since the report was created; a re-analysis runs.
     pub stale: bool,
 }
@@ -162,15 +164,24 @@ pub async fn set_user_verdict(id: MessageId, verdict: Option<UserVerdict>) -> Re
     Err(AppError::NotImplemented("set_user_verdict".into()))
 }
 
-/// Replaces the note of a message (empty string deletes it).
+/// Adds a note (Markdown text) to a message; the core sets id and date. Returns the stored note.
+/// Rejects blank and oversized text.
 #[tauri::command]
 #[specta::specta]
-pub async fn set_note(id: MessageId, note: String) -> Result<(), AppError> {
+pub async fn add_note(id: MessageId, text: String) -> Result<Note, AppError> {
     let _ = id;
-    if note.chars().count() > MAX_NOTE_CHARS {
+    if text.trim().is_empty() || text.chars().count() > MAX_NOTE_CHARS {
         return Err(AppError::InvalidInput);
     }
-    Err(AppError::NotImplemented("set_note".into()))
+    Err(AppError::NotImplemented("add_note".into()))
+}
+
+/// Deletes one note of a message.
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_note(id: MessageId, note: NoteId) -> Result<(), AppError> {
+    let _ = (id, note);
+    Err(AppError::NotImplemented("delete_note".into()))
 }
 
 /// Replaces the labels of a message.
@@ -215,9 +226,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn set_note_rejects_oversized_note() {
-        let note = "x".repeat(MAX_NOTE_CHARS + 1);
-        assert_eq!(set_note(id(), note).await, Err(AppError::InvalidInput));
+    async fn add_note_rejects_blank_and_oversized_text() {
+        let long = "x".repeat(MAX_NOTE_CHARS + 1);
+        assert_eq!(add_note(id(), long).await, Err(AppError::InvalidInput));
+        assert_eq!(add_note(id(), String::new()).await, Err(AppError::InvalidInput));
+        assert_eq!(add_note(id(), " \n\t".into()).await, Err(AppError::InvalidInput));
     }
 
     #[tokio::test]
@@ -231,7 +244,12 @@ mod tests {
 
     #[tokio::test]
     async fn set_labels_and_note_pass_validation() {
-        assert!(matches!(set_note(id(), "ok".into()).await, Err(AppError::NotImplemented(_))));
+        assert!(matches!(add_note(id(), "ok".into()).await, Err(AppError::NotImplemented(_))));
+        let max = "x".repeat(MAX_NOTE_CHARS);
+        assert!(matches!(add_note(id(), max).await, Err(AppError::NotImplemented(_))));
+        let note = NoteId::try_from("123e4567-e89b-12d3-a456-426614174000".to_owned())
+            .unwrap_or_else(|_| unreachable!());
+        assert!(matches!(delete_note(id(), note).await, Err(AppError::NotImplemented(_))));
         assert!(matches!(set_labels(id(), vec![]).await, Err(AppError::NotImplemented(_))));
     }
 

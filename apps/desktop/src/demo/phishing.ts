@@ -372,7 +372,7 @@ export const phishingCase: DemoCase = {
     score: 82,
     user_verdict: null,
     labels: [],
-    note: null,
+    notes: [],
     stale: false,
   },
 };

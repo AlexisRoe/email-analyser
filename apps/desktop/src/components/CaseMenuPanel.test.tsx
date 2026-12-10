@@ -21,16 +21,10 @@ const data: CaseMenuData = {
   verdict: "phishing",
   risks: 6,
   cautions: 3,
-  userVerdict: null,
-  note: "",
-  labels: [{ name: "Urgent", color: "red" }],
 };
 
 function setup() {
   const fns = {
-    onUserVerdict: vi.fn(),
-    onSaveNote: vi.fn(),
-    onLabels: vi.fn(),
     onExport: vi.fn(),
     onCopyIocs: vi.fn(),
     onDownload: vi.fn(),
@@ -68,41 +62,6 @@ test("actions call their callbacks", async () => {
     fireEvent.click(await screen.findByRole("button", { name }));
     expect(fns[key]).toHaveBeenCalledOnce();
   }
-});
-
-test("verdict toggle sets and clears the user verdict", async () => {
-  const { fns, ready } = setup();
-  await ready;
-  fireEvent.click(await screen.findByRole("radio", { name: "Spam" }));
-  expect(fns.onUserVerdict).toHaveBeenCalledWith("spam");
-});
-
-test("note saves the draft and is capped", async () => {
-  const { fns, ready } = setup();
-  await ready;
-  const box = await screen.findByRole("textbox", { name: "Notes" });
-  fireEvent.change(box, { target: { value: "x".repeat(10_050) } });
-  expect(screen.getByText("10000 / 10000")).toBeInTheDocument();
-  fireEvent.change(box, { target: { value: "call HR" } });
-  fireEvent.click(screen.getByRole("button", { name: "Save note" }));
-  expect(fns.onSaveNote).toHaveBeenCalledWith("call HR");
-});
-
-test("labels can be added and removed, duplicates refused", async () => {
-  const { fns, ready } = setup();
-  await ready;
-  const input = await screen.findByRole("textbox", { name: "Label name" });
-  fireEvent.change(input, { target: { value: "urgent" } });
-  expect(screen.getByRole("button", { name: "Add label" })).toBeDisabled();
-  fireEvent.change(input, { target: { value: "Follow up" } });
-  fireEvent.click(screen.getByRole("radio", { name: "Green" }));
-  fireEvent.click(screen.getByRole("button", { name: "Add label" }));
-  expect(fns.onLabels).toHaveBeenCalledWith([
-    { name: "Urgent", color: "red" },
-    { name: "Follow up", color: "green" },
-  ]);
-  fireEvent.click(screen.getByRole("button", { name: "Remove label Urgent" }));
-  expect(fns.onLabels).toHaveBeenLastCalledWith([]);
 });
 
 test("outside a case the actions are disabled; Go to still works", async () => {

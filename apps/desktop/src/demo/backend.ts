@@ -132,7 +132,7 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
       size: new TextEncoder().encode(e.data.rawEml).length,
       user_verdict: r.user_verdict,
       labels: r.labels,
-      has_note: (r.note ?? "") !== "",
+      has_note: r.notes.length > 0,
     };
   };
 
@@ -229,9 +229,18 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
       return null;
     },
 
-    setNote: ({ id, note }) => {
-      if ([...note].length > MAX_NOTE_CHARS) fail("invalid_input");
-      findDone(id).data.report.note = note === "" ? null : note;
+    addNote: ({ id, text }) => {
+      if (text.trim() === "" || [...text].length > MAX_NOTE_CHARS) fail("invalid_input");
+      const note = { id: crypto.randomUUID(), created: new Date().toISOString(), text };
+      findDone(id).data.report.notes.unshift(note);
+      return structuredClone(note);
+    },
+
+    deleteNote: ({ id, note }) => {
+      if (!UUID.test(note)) fail("invalid_input");
+      const report = findDone(id).data.report;
+      if (!report.notes.some((n) => n.id === note)) fail("not_found");
+      report.notes = report.notes.filter((n) => n.id !== note);
       return null;
     },
 

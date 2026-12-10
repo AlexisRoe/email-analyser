@@ -1,6 +1,6 @@
-import type { AuthStatus, Label, LabelColor, UserVerdict, Verdict } from "@/ipc/bindings";
+import type { AuthStatus, Label, LabelColor, Note, UserVerdict, Verdict } from "@/ipc/bindings";
 
-export type { AuthStatus, Label, LabelColor, UserVerdict, Verdict };
+export type { AuthStatus, Label, LabelColor, Note, UserVerdict, Verdict };
 
 /** UI-shaped data of the case menu, built by `hooks/use-case-menu.ts`. */
 export type CaseMenuData = {
@@ -20,7 +20,4 @@ export type CaseMenuData = {
   verdict: Verdict;
   risks: number;
   cautions: number;
-  userVerdict: UserVerdict | null;
-  note: string;
-  labels: Label[];
 };

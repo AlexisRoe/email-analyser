@@ -14,9 +14,6 @@ export function CaseMenuConnected({ id }: { id: string }) {
           m.data ? (
             <CaseMenuPanel
               data={m.data}
-              onUserVerdict={m.setUserVerdict}
-              onSaveNote={m.saveNote}
-              onLabels={m.setLabels}
               onExport={m.exportReport}
               onCopyIocs={m.copyIocs}
               onDownload={m.downloadOriginal}

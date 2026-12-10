@@ -10,9 +10,6 @@ import {
   useMessages,
   useReanalyse,
   useReport,
-  useSetLabels,
-  useSetNote,
-  useSetUserVerdict,
 } from "@/ipc/queries";
 import type { CaseMenuData } from "@/lib/case-menu";
 import { defangedIocText } from "@/lib/defang";
@@ -39,9 +36,6 @@ export function useCaseMenu(id: string) {
   const report = useReport(id);
   const headers = useHeaders(id);
   const messages = useMessages();
-  const setVerdict = useSetUserVerdict();
-  const setNote = useSetNote();
-  const setLabels = useSetLabels();
   const exportReport = useExportReport();
   const reanalyse = useReanalyse();
   const importMessages = useImportMessages();
@@ -81,9 +75,6 @@ export function useCaseMenu(id: string) {
         verdict: stored.report.verdict,
         risks: findings.filter((f) => f.severity === "risk").length,
         cautions: findings.filter((f) => f.severity === "caution").length,
-        userVerdict: stored.user_verdict ?? null,
-        note: stored.note ?? "",
-        labels: stored.labels,
       }
     : null;
 
@@ -92,9 +83,6 @@ export function useCaseMenu(id: string) {
     isLoading: report.isPending,
     confirmingDelete,
     setConfirmingDelete,
-    setUserVerdict: (verdict: CaseMenuData["userVerdict"]) => setVerdict.mutate({ id, verdict }),
-    saveNote: (note: string) => run(() => setNote.mutateAsync({ id, note }), t.notes),
-    setLabels: (labels: CaseMenuData["labels"]) => setLabels.mutate({ id, labels }),
     exportReport: () => run(() => exportReport.mutateAsync({ id, format: "json" }), t.exported),
     copyIocs: async () => {
       if (!doc) return;

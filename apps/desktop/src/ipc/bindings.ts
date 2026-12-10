@@ -26,8 +26,13 @@ export const commands = {
 	reanalyse: (id: MessageId, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("reanalyse", { id }, options)),
 	/**  Sets or clears the analyst's own verdict. */
 	setUserVerdict: (id: MessageId, verdict: UserVerdict | null, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_user_verdict", { id, verdict }, options)),
-	/**  Replaces the note of a message (empty string deletes it). */
-	setNote: (id: MessageId, note: string, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_note", { id, note }, options)),
+	/**
+	 *  Adds a note (Markdown text) to a message; the core sets id and date. Returns the stored note.
+	 *  Rejects blank and oversized text.
+	 */
+	addNote: (id: MessageId, text: string, options?: InvokeOptions) => typedError<Note, AppError>(__TAURI_INVOKE("add_note", { id, text }, options)),
+	/**  Deletes one note of a message. */
+	deleteNote: (id: MessageId, note: NoteId, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("delete_note", { id, note }, options)),
 	/**  Replaces the labels of a message. */
 	setLabels: (id: MessageId, labels: Label[], options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_labels", { id, labels }, options)),
 	/**  Deletes messages and everything derived from them. Returns the number of messages removed. */
@@ -497,6 +502,17 @@ export type MessageSummary_Serialize = {
 	has_note: boolean,
 };
 
+/**  One dated note on a message: Markdown written by the analyst, kept on this computer. */
+export type Note = {
+	id: NoteId,
+	/**  RFC 3339, set by the core when the note is added. */
+	created: string,
+	text: string,
+};
+
+/**  Identifier of a case note (a UUID). Validated on deserialisation. */
+export type NoteId = string;
+
 /**  Everything extracted from a message, stored as JSON in `parsed_document.doc`. */
 export type ParsedDocument = ParsedDocument_Serialize | ParsedDocument_Deserialize;
 
@@ -675,7 +691,8 @@ export type StoredReport_Deserialize = {
 	score: number,
 	user_verdict?: UserVerdict | null,
 	labels: Label[],
-	note?: string | null,
+	/**  Newest first. */
+	notes: Note[],
 	/**  True when engine or rules changed since the report was created; a re-analysis runs. */
 	stale: boolean,
 };
@@ -689,7 +706,8 @@ export type StoredReport_Serialize = {
 	score: number,
 	user_verdict: UserVerdict | null,
 	labels: Label[],
-	note: string | null,
+	/**  Newest first. */
+	notes: Note[],
 	/**  True when engine or rules changed since the report was created; a re-analysis runs. */
 	stale: boolean,
 };
@@ -746,7 +764,8 @@ export type MockCommandHandlers = {
     getSafeBody: (args: { id: MessageId }) => string | Promise<string>,
     reanalyse: (args: { id: MessageId }) => null | Promise<null>,
     setUserVerdict: (args: { id: MessageId; verdict: UserVerdict | null }) => null | Promise<null>,
-    setNote: (args: { id: MessageId; note: string }) => null | Promise<null>,
+    addNote: (args: { id: MessageId; text: string }) => Note | Promise<Note>,
+    deleteNote: (args: { id: MessageId; note: NoteId }) => null | Promise<null>,
     setLabels: (args: { id: MessageId; labels: Label[] }) => null | Promise<null>,
     deleteMessages: (args: { scope: DeleteScope }) => number | Promise<number>,
     getHeaders: (args: { id: MessageId }) => HeaderRow_Serialize[] | Promise<HeaderRow_Serialize[]>,
@@ -802,7 +821,8 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): void 
             case "get_safe_body": return mockCommandHandler(mockHandlers.getSafeBody, "get_safe_body", args);
             case "reanalyse": return mockCommandHandler(mockHandlers.reanalyse, "reanalyse", args);
             case "set_user_verdict": return mockCommandHandler(mockHandlers.setUserVerdict, "set_user_verdict", args);
-            case "set_note": return mockCommandHandler(mockHandlers.setNote, "set_note", args);
+            case "add_note": return mockCommandHandler(mockHandlers.addNote, "add_note", args);
+            case "delete_note": return mockCommandHandler(mockHandlers.deleteNote, "delete_note", args);
             case "set_labels": return mockCommandHandler(mockHandlers.setLabels, "set_labels", args);
             case "delete_messages": return mockCommandHandler(mockHandlers.deleteMessages, "delete_messages", args);
             case "get_headers": return mockCommandHandler(mockHandlers.getHeaders, "get_headers", args);
