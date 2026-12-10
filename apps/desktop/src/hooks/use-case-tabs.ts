@@ -17,16 +17,17 @@ function tabsOf(report: Report | undefined): readonly CaseTab[] {
   const doc = report?.document;
   const { links, domains, ips, images } = doc?.ioc ?? {};
   return [
-    {
-      to: "/case/$id/body",
-      label: strings.tabs.body,
-      alert: report?.findings.some((f) => f.severity === "risk"),
-    },
+    { to: "/case/$id/dashboard", label: strings.tabs.dashboard },
     {
       to: "/case/$id/headers",
       label: strings.tabs.headers,
       count: doc?.headers.length,
       alert: report && riskIn(report, "header"),
+    },
+    {
+      to: "/case/$id/body",
+      label: strings.tabs.body,
+      alert: report?.findings.some((f) => f.severity === "risk"),
     },
     {
       to: "/case/$id/attachments",

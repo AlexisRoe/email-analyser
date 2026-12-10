@@ -12,15 +12,17 @@ const TONE: Record<Verdict, string> = {
   malicious: "text-destructive",
 };
 
-/** Circular 0-100 score; colour follows the verdict. */
+/** Circular 0-100 score; colour follows the verdict. Default 64 px; `className` can resize it. */
 export function ScoreRing({
   score,
   verdict,
   label,
+  className,
 }: {
   score: number;
   verdict: Verdict;
   label: string;
+  className?: string;
 }) {
   const filled = (Math.min(100, Math.max(0, score)) / 100) * CIRC;
   return (
@@ -28,7 +30,7 @@ export function ScoreRing({
       role="img"
       aria-label={label}
       viewBox="0 0 72 72"
-      className={cn("size-16 shrink-0", TONE[verdict])}
+      className={cn("size-16 shrink-0", TONE[verdict], className)}
     >
       <circle cx="36" cy="36" r={R} fill="none" strokeWidth="6" className="stroke-muted" />
       <circle

@@ -1,5 +1,6 @@
 import { useParams } from "@tanstack/react-router";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SubBar, SubBarTabs } from "@/components/SubBar";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { strings } from "@/lib/strings";
 import { RenderedBody, TextBody } from "./BodyContent";
 import { EmailHeaderBlock } from "./EmailHeaderBlock";
@@ -34,14 +35,13 @@ export function BodyPage() {
   return (
     <Tabs value={b.view} onValueChange={b.setView} className="gap-4">
       {title}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <TabsList aria-label={t.views}>
+      <SubBar actions={<HighlightLegend />}>
+        <SubBarTabs aria-label={t.views}>
           <TabsTrigger value="rendered">{t.rendered}</TabsTrigger>
           <TabsTrigger value="plain">{t.plain}</TabsTrigger>
           <TabsTrigger value="source">{t.source}</TabsTrigger>
-        </TabsList>
-        <HighlightLegend />
-      </div>
+        </SubBarTabs>
+      </SubBar>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <HeaderChips findings={model.chips} onSelect={b.select} />

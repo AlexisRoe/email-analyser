@@ -1,19 +1,19 @@
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
-import { strings } from "@/lib/strings";
 
-type TopBarProps = { logo: ReactNode; tabs?: ReactNode; themeToggle: ReactNode };
+type TopBarProps = { logo: ReactNode; badge?: ReactNode; tabs?: ReactNode; end?: ReactNode };
 
-/** Header: logo (left), case tabs (centre/right), local-analysis badge and theme toggle. */
-export function TopBar({ logo, tabs, themeToggle }: TopBarProps) {
+/** Header: logo and optional badge (left), case tabs and an `end` button (right). */
+export function TopBar({ logo, badge, tabs, end }: TopBarProps) {
   return (
     <header className="flex flex-wrap items-center gap-4 border-b px-4">
       {logo}
-      <div className="ml-auto flex flex-wrap items-center gap-4">
-        {tabs}
-        <Badge variant="secondary">{strings.badge.local}</Badge>
-        {themeToggle}
-      </div>
+      {badge}
+      {tabs || end ? (
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {tabs}
+          {end ? <div className="border-s ps-2">{end}</div> : null}
+        </div>
+      ) : null}
     </header>
   );
 }

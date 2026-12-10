@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AccountsPage } from "@/features/accounts/AccountsPage";
 import { AttachmentsPage } from "@/features/case/AttachmentsPage";
 import { BodyPage } from "@/features/case/BodyPage";
-import { CaseLayout } from "@/features/case/CaseLayout";
+import { DashboardPage } from "@/features/case/DashboardPage";
 import { HeadersPage } from "@/features/case/HeadersPage";
 import { IocsPage } from "@/features/case/IocsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
@@ -21,7 +21,6 @@ const caseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/case/$id",
   params: { parse: (raw) => ({ id: z.string().min(1).max(128).parse(raw.id) }) },
-  component: CaseLayout,
 });
 const caseIndexRoute = createRoute({
   getParentRoute: () => caseRoute,
@@ -29,6 +28,11 @@ const caseIndexRoute = createRoute({
   beforeLoad: ({ params }) => {
     throw redirect({ to: "/case/$id/body", params });
   },
+});
+const dashboardRoute = createRoute({
+  getParentRoute: () => caseRoute,
+  path: "dashboard",
+  component: DashboardPage,
 });
 const bodyRoute = createRoute({
   getParentRoute: () => caseRoute,
@@ -63,7 +67,14 @@ const accountsRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   casesRoute,
-  caseRoute.addChildren([caseIndexRoute, bodyRoute, headersRoute, attachmentsRoute, iocsRoute]),
+  caseRoute.addChildren([
+    caseIndexRoute,
+    dashboardRoute,
+    headersRoute,
+    bodyRoute,
+    attachmentsRoute,
+    iocsRoute,
+  ]),
   settingsRoute,
   accountsRoute,
 ]);

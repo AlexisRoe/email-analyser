@@ -10,9 +10,6 @@ import {
   useMessages,
   useReanalyse,
   useReport,
-  useSetLabels,
-  useSetNote,
-  useSetUserVerdict,
 } from "@/ipc/queries";
 import type { CaseMenuData } from "@/lib/case-menu";
 import { defangedIocText } from "@/lib/defang";
@@ -39,9 +36,6 @@ export function useCaseMenu(id: string) {
   const report = useReport(id);
   const headers = useHeaders(id);
   const messages = useMessages();
-  const setVerdict = useSetUserVerdict();
-  const setNote = useSetNote();
-  const setLabels = useSetLabels();
   const exportReport = useExportReport();
   const reanalyse = useReanalyse();
   const importMessages = useImportMessages();
@@ -69,21 +63,13 @@ export function useCaseMenu(id: string) {
         from: headerValue(rows, "from"),
         to: headerValue(rows, "to"),
         date: headerValue(rows, "date"),
+        messageId: headerValue(rows, "message-id"),
         file: `${id.slice(0, 8)}.eml`,
         size: summary?.size ?? null,
-        sha256: id,
-        spf: stored.auth?.spf ?? null,
-        dkim: stored.auth?.dkim ?? null,
-        dmarc: stored.auth?.dmarc ?? null,
-        attachments: doc?.attachments.length ?? 0,
-        links: doc?.ioc.links.length ?? 0,
         score: stored.score,
         verdict: stored.report.verdict,
         risks: findings.filter((f) => f.severity === "risk").length,
         cautions: findings.filter((f) => f.severity === "caution").length,
-        userVerdict: stored.user_verdict ?? null,
-        note: stored.note ?? "",
-        labels: stored.labels,
       }
     : null;
 
@@ -92,9 +78,6 @@ export function useCaseMenu(id: string) {
     isLoading: report.isPending,
     confirmingDelete,
     setConfirmingDelete,
-    setUserVerdict: (verdict: CaseMenuData["userVerdict"]) => setVerdict.mutate({ id, verdict }),
-    saveNote: (note: string) => run(() => setNote.mutateAsync({ id, note }), t.notes),
-    setLabels: (labels: CaseMenuData["labels"]) => setLabels.mutate({ id, labels }),
     exportReport: () => run(() => exportReport.mutateAsync({ id, format: "json" }), t.exported),
     copyIocs: async () => {
       if (!doc) return;

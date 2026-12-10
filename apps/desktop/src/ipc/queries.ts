@@ -13,6 +13,7 @@ import {
   type HexRequest,
   type Label,
   type MessageId,
+  type NoteId,
   type Provider,
   type Settings,
   type SiemSettings,
@@ -243,10 +244,18 @@ export function useSetUserVerdict() {
   });
 }
 
-export function useSetNote() {
+export function useAddNote() {
   const refresh = useRefreshMessage();
   return useMutation({
-    mutationFn: (v: { id: MessageId; note: string }) => unwrap(commands.setNote(v.id, v.note)),
+    mutationFn: (v: { id: MessageId; text: string }) => unwrap(commands.addNote(v.id, v.text)),
+    onSuccess: (_, v) => refresh(v.id),
+  });
+}
+
+export function useDeleteNote() {
+  const refresh = useRefreshMessage();
+  return useMutation({
+    mutationFn: (v: { id: MessageId; note: NoteId }) => unwrap(commands.deleteNote(v.id, v.note)),
     onSuccess: (_, v) => refresh(v.id),
   });
 }

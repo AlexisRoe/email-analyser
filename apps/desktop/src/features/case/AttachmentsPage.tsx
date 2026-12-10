@@ -1,6 +1,7 @@
 import { useParams } from "@tanstack/react-router";
+import { SubBar, SubBarTabs } from "@/components/SubBar";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { strings } from "@/lib/strings";
-import { cn } from "@/lib/utils";
 import { AttachmentItem } from "./AttachmentItem";
 import { FindingDetail } from "./FindingDetail";
 import { HeaderFindings } from "./HeaderFindings";
@@ -9,8 +10,6 @@ import { LookFor } from "./LookFor";
 import { useAttachmentsTab } from "./use-attachments-tab";
 
 const t = strings.attachments;
-const CHIP =
-  "inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 py-1 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring";
 
 export function AttachmentsPage() {
   // Rendered only under /case/$id, which validates the id.
@@ -32,41 +31,31 @@ export function AttachmentsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <Tabs value={a.filter} onValueChange={a.setFilter} className="gap-4">
       {title}
       {a.total > 0 ? (
-        <ul aria-label={t.filter} className="flex flex-wrap gap-2">
-          <li>
-            <button
-              type="button"
-              aria-pressed={a.filter === "all"}
-              onClick={() => a.setFilter("all")}
-              className={cn(CHIP, a.filter === "all" && "bg-primary text-primary-foreground")}
-            >
-              {t.all} <span className="tabular-nums opacity-70">{a.total}</span>
-            </button>
-          </li>
-          {a.chips.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                aria-pressed={a.filter === c.id}
-                onClick={() => a.setFilter(c.id)}
-                className={cn(CHIP, a.filter === c.id && "bg-primary text-primary-foreground")}
-              >
-                <span className="wrap-anywhere">{c.name}</span>
-                <span className="whitespace-nowrap tabular-nums opacity-70">{c.size}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <SubBar>
+          {/* Scrolls sideways when there are many attachments. */}
+          <SubBarTabs aria-label={t.filter}>
+            <TabsTrigger value="all">
+              {t.all} <span className="text-muted-foreground tabular-nums">{a.total}</span>
+            </TabsTrigger>
+            {a.chips.map((c) => (
+              <TabsTrigger key={c.id} value={c.id} title={c.name}>
+                <span className="max-w-64 truncate">{c.name}</span>
+                <span className="text-muted-foreground tabular-nums">{c.size}</span>
+              </TabsTrigger>
+            ))}
+          </SubBarTabs>
+        </SubBar>
       ) : null}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-4">
-          {a.total === 0 ? (
-            <p className="rounded-xl border bg-card p-6 text-muted-foreground">{t.noAttachments}</p>
-          ) : (
-            a.cards.map((c) => (
+        {a.total === 0 ? (
+          <p className="rounded-xl border bg-card p-6 text-muted-foreground">{t.noAttachments}</p>
+        ) : (
+          // One panel whose value follows the filter: the cards are filtered, not split by tab.
+          <TabsContent value={a.filter} className="flex min-w-0 flex-col gap-4">
+            {a.cards.map((c) => (
               <AttachmentItem
                 key={c.id}
                 card={c}
@@ -76,9 +65,9 @@ export function AttachmentsPage() {
                 onSave={() => a.saveZip(c)}
                 onCopyHash={() => a.copyHash(c)}
               />
-            ))
-          )}
-        </div>
+            ))}
+          </TabsContent>
+        )}
         <aside className="flex flex-col gap-6">
           <div className="rounded-xl border bg-card p-6">
             {a.selectedFinding ? (
@@ -101,6 +90,6 @@ export function AttachmentsPage() {
         </aside>
       </div>
       <HexDialog view={a.hex} />
-    </div>
+    </Tabs>
   );
 }

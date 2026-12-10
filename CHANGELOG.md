@@ -6,6 +6,45 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-10
+
+UI and UX review: calmer top bar, icon case tabs, sticky section bars, a notes drawer with dated
+Markdown notes, and a logo menu on every page.
+Full notes: [docs/releases/v0.14.0.md](docs/releases/v0.14.0.md).
+
+### Added
+
+- Case tabs with icons (Dashboard, Headers, Body, Attachments, IOCs); labels unfold on hover or focus
+  and stay open on the current tab. New empty Dashboard page (`/case/$id/dashboard`).
+- Sticky sub-bar under the top bar (same height) with shadcn line tabs on Body, Headers,
+  Attachments, IOCs and Settings; page actions sit on its right.
+- Settings and Accounts show in the top bar as the current page with an icon and a Back button
+  (previous page, else the inbox).
+- Logo menu on every page. Outside a case it lists recent cases (with loading and empty states)
+  and disables the case actions; Settings/Accounts reached from a case keep that case's menu.
+- Notes drawer (top-bar button with note count, case pages only), floating on the right: your
+  verdict, labels, and dated notes written in a Markdown subset (toolbar, preview, ⌘B/⌘I, ⌘↵ adds),
+  newest first, scrollable, delete with confirmation.
+- IPC: `add_note` (returns the stored note) and `delete_note` replace `set_note`; `StoredReport`
+  carries `notes: Vec<Note>` instead of `note`. Rust validates blank/oversized text and note ids.
+
+### Changed
+
+- Demo mode shows an amber "Demo" badge next to the logo (details and Exit demo in a popover)
+  instead of the full-width banner.
+- Attachments filter chips and the Settings section links are now tabs; Settings shows one section
+  at a time, without cards, left-aligned and wider (Integrations in columns). Accounts lays the
+  provider cards side by side.
+- Case menu summary: Subject label, Message-ID, file name and file size rows; the estimated risk
+  is its own part of the panel. Notes, labels and your verdict moved to the notes drawer.
+
+### Removed
+
+- "Analysis runs on this computer" badge and the theme toggle in the top bar (theme stays in
+  Settings → Appearance).
+- "Nothing in this email has been loaded…" footer on case pages.
+- SHA-256, SPF/DKIM/DMARC chips and the attachment/link count in the case menu summary.
+
 ## [0.13.0] - 2026-12-10
 
 Settings and Accounts: appearance, integrations, privacy and retention, erasure, tracked header groups,
@@ -388,7 +427,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.10.0...v0.11.0

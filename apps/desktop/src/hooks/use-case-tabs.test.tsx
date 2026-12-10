@@ -28,9 +28,11 @@ beforeEach(() => {
   mockCommands(createDemoBackend({ storage: localStorage, analysisMs: 1 }));
 });
 
-test("returns the case id and the four tabs on a case route", async () => {
+test("returns the case id and the five tabs on a case route", async () => {
   await renderAt("/case/abc/iocs", withClient(<Probe />));
-  expect(await screen.findByText("abc:Body,Headers,Attachments,IOCs")).toBeInTheDocument();
+  expect(
+    await screen.findByText("abc:Dashboard,Headers,Body,Attachments,IOCs"),
+  ).toBeInTheDocument();
 });
 
 test("counts and red dots once the report is loaded; IOCs = sum of the sub-tabs", async () => {
@@ -38,7 +40,7 @@ test("counts and red dots once the report is loaded; IOCs = sum of the sub-tabs"
   await renderAt(`/case/${phishingCase.id}/iocs`, withClient(<Probe />));
   expect(
     await screen.findByText(
-      `${phishingCase.id}:Body!,Headers${doc.headers.length}!,Attachments1!,IOCs16!`,
+      `${phishingCase.id}:Dashboard,Headers${doc.headers.length}!,Body!,Attachments1!,IOCs16!`,
     ),
   ).toBeInTheDocument();
 });

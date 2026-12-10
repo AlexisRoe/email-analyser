@@ -1,8 +1,10 @@
+import { SubBarTabs } from "@/components/SubBar";
+import { TabsTrigger } from "@/components/ui/tabs";
 import { strings } from "@/lib/strings";
 
 const t = strings.settings;
 
-const SECTIONS = [
+export const SECTIONS = [
   ["appearance", t.appearance],
   ["integrations", t.integrations],
   ["privacy", t.privacy.title],
@@ -12,22 +14,15 @@ const SECTIONS = [
   ["about", t.about.title],
 ] as const;
 
-/** In-page links to the Settings sections. */
+/** Tabs for the Settings sections; render inside the page's `<Tabs>`. */
 export function SettingsNav() {
   return (
-    <nav aria-label={t.sections}>
-      <ul className="flex flex-wrap gap-1">
-        {SECTIONS.map(([id, label]) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              className="inline-flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-accent"
-            >
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <SubBarTabs aria-label={t.sections}>
+      {SECTIONS.map(([id, label]) => (
+        <TabsTrigger key={id} value={id}>
+          {label}
+        </TabsTrigger>
+      ))}
+    </SubBarTabs>
   );
 }

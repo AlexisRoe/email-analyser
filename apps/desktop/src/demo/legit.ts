@@ -134,7 +134,7 @@ export const legitCase: DemoCase = {
     score: 4,
     user_verdict: null,
     labels: [{ name: "Work", color: "blue" }],
-    note: null,
+    notes: [],
     stale: false,
   },
 };

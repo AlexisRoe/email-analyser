@@ -1,6 +1,7 @@
 import { useParams } from "@tanstack/react-router";
+import { SubBar, SubBarTabs } from "@/components/SubBar";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { strings } from "@/lib/strings";
 import { FindingDetail } from "./FindingDetail";
 import { HeaderFindings } from "./HeaderFindings";
@@ -34,8 +35,19 @@ export function IocsPage() {
   return (
     <Tabs value={i.view} onValueChange={i.setView} className="gap-4">
       {title}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabsList aria-label={t.views}>
+      <SubBar
+        actions={
+          <div className="flex gap-2">
+            <Button variant="outline" aria-pressed={i.flaggedOnly} onClick={i.toggleFlaggedOnly}>
+              {t.flaggedOnly}
+            </Button>
+            <Button variant="outline" onClick={i.copyAll}>
+              {t.copyAll}
+            </Button>
+          </div>
+        }
+      >
+        <SubBarTabs aria-label={t.views}>
           <TabsTrigger value="links">
             {t.links} <Count n={i.counts.links} />
           </TabsTrigger>
@@ -48,16 +60,8 @@ export function IocsPage() {
           <TabsTrigger value="images">
             {t.images} <Count n={i.counts.images} />
           </TabsTrigger>
-        </TabsList>
-        <div className="flex gap-2">
-          <Button variant="outline" aria-pressed={i.flaggedOnly} onClick={i.toggleFlaggedOnly}>
-            {t.flaggedOnly}
-          </Button>
-          <Button variant="outline" onClick={i.copyAll}>
-            {t.copyAll}
-          </Button>
-        </div>
-      </div>
+        </SubBarTabs>
+      </SubBar>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           <TabsContent value="links">

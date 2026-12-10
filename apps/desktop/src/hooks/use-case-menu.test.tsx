@@ -12,7 +12,7 @@ let menu: Menu | undefined;
 
 function Probe() {
   menu = useCaseMenu(phishingCase.id);
-  return <p>{menu.data ? `${menu.data.score}:${menu.data.userVerdict ?? "none"}` : "loading"}</p>;
+  return <p>{menu.data ? `${menu.data.score}:` : "loading"}</p>;
 }
 
 async function setup() {
@@ -35,15 +35,9 @@ afterEach(() => vi.restoreAllMocks());
 
 test("builds summary data from report, headers and list", async () => {
   await setup();
-  expect(menu?.data).toMatchObject({ score: 82, verdict: "phishing", sha256: phishingCase.id });
+  expect(menu?.data).toMatchObject({ score: 82, verdict: "phishing", file: "dec0de01.eml" });
   expect(menu?.data?.subject).not.toBe("");
-  expect(menu?.data?.attachments).toBeGreaterThan(0);
-});
-
-test("user verdict is stored and shown", async () => {
-  await setup();
-  act(() => menu?.setUserVerdict("spam"));
-  expect(await screen.findByText("82:spam")).toBeInTheDocument();
+  expect(menu?.data?.messageId).toMatch(/^<.+@.+>$/);
 });
 
 test("copies only defanged indicators", async () => {

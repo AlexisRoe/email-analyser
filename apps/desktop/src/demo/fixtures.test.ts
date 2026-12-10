@@ -133,7 +133,7 @@ const storedReport = z.strictObject({
   score: z.number().int().min(0).max(100),
   user_verdict: z.enum(["phishing", "spam", "legitimate"]).nullable(),
   labels: z.array(label),
-  note: nullableStr,
+  notes: z.array(z.never()),
   stale: z.boolean(),
 });
 const headerRow = z.strictObject({

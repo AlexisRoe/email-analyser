@@ -185,7 +185,7 @@ export const newsletterCase: DemoCase = {
     score: 41,
     user_verdict: null,
     labels: [{ name: "Newsletter", color: "gray" }],
-    note: null,
+    notes: [],
     stale: false,
   },
 };

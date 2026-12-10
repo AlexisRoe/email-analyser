@@ -97,20 +97,22 @@ test("returned reports are copies: callers cannot mutate the store", () => {
 });
 
 test("new backends start from pristine data (reload resets)", () => {
-  api.setNote({ id: PHISH, note: "x" });
+  api.addNote({ id: PHISH, text: "x" });
   api.deleteMessages({ scope: { scope: "all" } });
   const fresh = createDemoBackend({ storage, emitDone: () => undefined });
   expect((fresh.listMessages({ query: { cursor: null, limit: 10 } }) as unknown[]).length).toBe(3);
-  expect(fresh.getReport({ id: PHISH })).toMatchObject({ note: null });
+  expect(fresh.getReport({ id: PHISH })).toMatchObject({ notes: [] });
 });
 
-test("verdict, note and labels mutate memory and show in the list", () => {
+test("verdict, notes and labels mutate memory and show in the list", () => {
   api.setUserVerdict({ id: PHISH, verdict: "phishing" });
-  api.setNote({ id: PHISH, note: "reported to SOC" });
+  const first = api.addNote({ id: PHISH, text: "reported to SOC" }) as { id: string };
+  const second = api.addNote({ id: PHISH, text: "**blocked** sender" }) as { id: string };
+  expect(first.id).toMatch(/^[0-9a-f-]{36}$/);
   api.setLabels({ id: PHISH, labels: [{ name: "Escalated", color: "red" }] });
   expect(api.getReport({ id: PHISH })).toMatchObject({
     user_verdict: "phishing",
-    note: "reported to SOC",
+    notes: [{ text: "**blocked** sender" }, { text: "reported to SOC" }],
     labels: [{ name: "Escalated", color: "red" }],
   });
   const row = (
@@ -122,15 +124,21 @@ test("verdict, note and labels mutate memory and show in the list", () => {
     labels: [{ name: "Escalated" }],
   });
   api.setUserVerdict({ id: PHISH, verdict: null });
-  api.setNote({ id: PHISH, note: "" });
-  expect(api.getReport({ id: PHISH })).toMatchObject({ user_verdict: null, note: null });
+  api.deleteNote({ id: PHISH, note: second.id });
+  api.deleteNote({ id: PHISH, note: first.id });
+  expect(api.getReport({ id: PHISH })).toMatchObject({ user_verdict: null, notes: [] });
 });
 
 test("mutations validate input like the real commands", () => {
   const label = { name: "x", color: "blue" } as const;
-  expect(errorKind(() => api.setNote({ id: PHISH, note: "a".repeat(10_001) }))).toBe(
+  expect(errorKind(() => api.addNote({ id: PHISH, text: "a".repeat(10_001) }))).toBe(
     "invalid_input",
   );
+  expect(errorKind(() => api.addNote({ id: PHISH, text: "  \n" }))).toBe("invalid_input");
+  expect(errorKind(() => api.deleteNote({ id: PHISH, note: "../x" }))).toBe("invalid_input");
+  expect(
+    errorKind(() => api.deleteNote({ id: PHISH, note: "123e4567-e89b-12d3-a456-426614174000" })),
+  ).toBe("not_found");
   expect(errorKind(() => api.setLabels({ id: PHISH, labels: Array(11).fill(label) }))).toBe(
     "invalid_input",
   );
@@ -140,7 +148,7 @@ test("mutations validate input like the real commands", () => {
   expect(
     errorKind(() => api.setLabels({ id: PHISH, labels: [{ name: "a\nb", color: "blue" }] })),
   ).toBe("invalid_input");
-  expect(errorKind(() => api.setNote({ id: "0".repeat(64), note: "x" }))).toBe("not_found");
+  expect(errorKind(() => api.addNote({ id: "0".repeat(64), text: "x" }))).toBe("not_found");
   expect(errorKind(() => api.setUserVerdict({ id: "0".repeat(64), verdict: "spam" }))).toBe(
     "not_found",
   );
@@ -393,7 +401,8 @@ test("every command of the bindings has a handler", () => {
       "getSafeBody",
       "reanalyse",
       "setUserVerdict",
-      "setNote",
+      "addNote",
+      "deleteNote",
       "setLabels",
       "deleteMessages",
       "getHeaders",

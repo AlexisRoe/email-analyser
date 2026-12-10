@@ -3,12 +3,7 @@ import { expect, test } from "vitest";
 import { renderAt } from "@/test-utils";
 import { CaseMenu } from "./CaseMenu";
 
-test("outside a case the logo links to All cases", async () => {
-  await renderAt("/settings", <CaseMenu />);
-  expect(await screen.findByRole("link", { name: "Email Analyser" })).toHaveAttribute("href", "/");
-});
-
-test("in a case the logo opens the panel and close hides it", async () => {
+test("the logo opens the panel and close hides it", async () => {
   await renderAt(
     "/case/abc/body",
     <CaseMenu>

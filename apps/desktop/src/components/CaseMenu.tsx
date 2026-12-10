@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { ChevronDown, Mail } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,22 +14,13 @@ function Logo() {
 }
 
 type CaseMenuProps = {
-  /** Panel content; `null` outside a case. Receives a `close` callback. */
-  children?: (close: () => void) => ReactNode;
+  /** Panel content. Receives a `close` callback. */
+  children: (close: () => void) => ReactNode;
 };
 
-/** Logo. In a case it opens the case menu panel; elsewhere it links to All cases. */
+/** Logo; opens the menu panel on every page. */
 export function CaseMenu({ children }: CaseMenuProps) {
   const [open, setOpen] = useState(false);
-  if (!children) {
-    return (
-      <Button asChild variant="ghost">
-        <Link to="/">
-          <Logo />
-        </Link>
-      </Button>
-    );
-  }
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>

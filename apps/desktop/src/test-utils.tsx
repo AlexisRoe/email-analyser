@@ -33,6 +33,7 @@ export async function renderAt(path: string, ui: ReactNode) {
     "/",
     "/settings",
     "/accounts",
+    "/case/$id/dashboard",
     "/case/$id/body",
     "/case/$id/headers",
     "/case/$id/attachments",
