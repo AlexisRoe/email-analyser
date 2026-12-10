@@ -1,14 +1,15 @@
 import { Outlet, useMatchRoute } from "@tanstack/react-router";
 import { Settings, Users } from "lucide-react";
-import { CaseMenu } from "@/components/CaseMenu";
 import { CaseTabs } from "@/components/CaseTabs";
 import { DemoBadge } from "@/components/DemoBadge";
 import { PageNav } from "@/components/PageNav";
 import { TopBar } from "@/components/TopBar";
 import { useCaseTabs } from "@/hooks/use-case-tabs";
 import { useDemoMode } from "@/hooks/use-demo-mode";
+import { useMenuCase } from "@/hooks/use-menu-case";
 import { useTheme } from "@/hooks/use-theme";
 import { strings } from "@/lib/strings";
+import { AppMenuConnected } from "./AppMenuConnected";
 import { CaseMenuConnected } from "./CaseMenuConnected";
 
 export function Layout() {
@@ -18,10 +19,11 @@ export function Layout() {
   const matchRoute = useMatchRoute();
   const onSettings = matchRoute({ to: "/settings" }) !== false;
   const onAccounts = matchRoute({ to: "/accounts" }) !== false;
+  const menuCase = useMenuCase(caseTabs?.id ?? null);
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <TopBar
-        logo={caseTabs ? <CaseMenuConnected id={caseTabs.id} /> : <CaseMenu />}
+        logo={menuCase ? <CaseMenuConnected id={menuCase} /> : <AppMenuConnected />}
         badge={
           demo.enabled ? (
             <DemoBadge onExit={demo.locked ? undefined : () => demo.setEnabled(false)} />

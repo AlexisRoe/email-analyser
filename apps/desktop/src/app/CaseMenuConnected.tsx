@@ -4,7 +4,7 @@ import { DeleteCaseDialog } from "@/components/DeleteCaseDialog";
 import { useCaseMenu } from "@/hooks/use-case-menu";
 import { strings } from "@/lib/strings";
 
-/** Case menu wired to the case's data and actions. Rendered only on case routes. */
+/** Case menu wired to the case's data and actions: on case routes and Settings/Accounts reached from one. */
 export function CaseMenuConnected({ id }: { id: string }) {
   const m = useCaseMenu(id);
   return (

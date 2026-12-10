@@ -7,6 +7,7 @@ import type { CaseRow } from "./cases";
 const row = (over: Partial<CaseRow>): CaseRow => ({
   id: "abc",
   title: "Payslip",
+  from: "hr@example.invalid",
   tone: "risk",
   verdictLabel: "Likely phishing",
   status: "done",

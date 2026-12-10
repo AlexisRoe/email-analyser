@@ -20,6 +20,8 @@ export type CaseRow = {
   id: string;
   /** Plain text from the email; render as JSX text only. */
   title: string;
+  /** Sender as written in the email; plain text. */
+  from: string;
   tone: Tone;
   verdictLabel: string;
   status: Status;
@@ -59,6 +61,7 @@ export function toRow(c: MessageSummary_Serialize, now: Date): CaseRow {
   return {
     id: c.id,
     title: c.subject?.trim() || strings.inbox.noSubject,
+    from: c.from?.trim() ?? "",
     tone,
     verdictLabel: label,
     status: c.status,

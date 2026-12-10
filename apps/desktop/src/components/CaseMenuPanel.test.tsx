@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import type { CaseMenuData } from "@/lib/case-menu";
 import { renderAt } from "@/test-utils";
-import { CaseMenuPanel } from "./CaseMenuPanel";
+import { CaseMenuPanel, MenuPanel } from "./CaseMenuPanel";
 
 const data: CaseMenuData = {
   subject: "Action required",
@@ -103,4 +103,18 @@ test("labels can be added and removed, duplicates refused", async () => {
   ]);
   fireEvent.click(screen.getByRole("button", { name: "Remove label Urgent" }));
   expect(fns.onLabels).toHaveBeenLastCalledWith([]);
+});
+
+test("outside a case the actions are disabled; Go to still works", async () => {
+  await renderAt(
+    "/",
+    <MenuPanel actions={null} onClose={() => {}}>
+      <p>left</p>
+    </MenuPanel>,
+  );
+  expect(await screen.findByText("left")).toBeInTheDocument();
+  for (const name of ["Export report", "Delete case…", "Run analysis again"]) {
+    expect(screen.getByRole("button", { name })).toBeDisabled();
+  }
+  expect(screen.getByRole("link", { name: /Settings/ })).toHaveAttribute("href", "/settings");
 });

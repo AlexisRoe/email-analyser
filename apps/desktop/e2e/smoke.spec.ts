@@ -2,7 +2,11 @@ import { expect, test } from "@playwright/test";
 
 test("shows the app shell with mocked IPC", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Email Analyser" })).toBeVisible();
+  await page.getByRole("button", { name: "Case menu" }).click();
+  const menu = page.getByRole("dialog");
+  await expect(menu.getByRole("heading", { name: "Recent cases" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export report" })).toBeDisabled();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { name: "Open an email to inspect it" })).toBeVisible();
 });
 
@@ -177,4 +181,28 @@ test("Settings persist in demo; secrets show only a hint; Accounts connect", asy
   await expect(gmail.getByText(/Connected as analyst@example.com/)).toBeVisible();
   await gmail.getByRole("button", { name: "Disconnect" }).click();
   await expect(gmail.getByRole("button", { name: "Connect" })).toBeVisible();
+});
+
+test("logo menu: case menu on Settings reached from a case; recent cases, then empty", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: /Action required/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/case\//);
+  await page.getByRole("button", { name: "Case menu" }).click();
+  await page.getByRole("link", { name: /Settings/ }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await page.getByRole("button", { name: "Case menu" }).click();
+  await expect(page.getByText("This email")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export report" })).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Erase data" }).click();
+  await page.getByRole("button", { name: "Erase…" }).last().click();
+  await page.getByRole("button", { name: "Erase", exact: true }).click();
+  await page.getByRole("button", { name: "Case menu" }).click();
+  await expect(page.getByText("No cases yet.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export report" })).toBeDisabled();
 });
