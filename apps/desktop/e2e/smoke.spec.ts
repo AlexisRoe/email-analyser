@@ -139,3 +139,34 @@ test("IOCs tab: defanged tables, counts and VirusTotal notice", async ({ page })
     await page.screenshot({ path: `test-results/${shot}.png`, fullPage: true });
   }
 });
+
+test("Settings persist in demo; secrets show only a hint; Accounts connect", async ({ page }) => {
+  await page.goto("/settings");
+  const key = page.getByLabel("API key");
+  await key.fill("abcdef123456");
+  await page.getByRole("button", { name: "Store key" }).click();
+  await expect(page.getByText("Key stored, ends in 3456")).toBeVisible();
+  await expect(key).toHaveValue("");
+  await page.getByLabel("Application logs").fill("30");
+  await page
+    .getByRole("region", { name: "Privacy & retention" })
+    .getByRole("button", { name: "Save" })
+    .click();
+  await page.getByLabel("Gmail client ID").fill("123-abc.apps.googleusercontent.com");
+  await page
+    .getByRole("region", { name: "Integrations" })
+    .getByRole("button", { name: "Save" })
+    .first()
+    .click();
+  await expect(page.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Application logs")).toHaveValue("30");
+  await expect(page.getByText("Key stored, ends in 3456")).toBeVisible();
+
+  await page.goto("/accounts");
+  const gmail = page.getByRole("region", { name: "Gmail" });
+  await gmail.getByRole("button", { name: "Connect" }).click();
+  await expect(gmail.getByText(/Connected as analyst@example.com/)).toBeVisible();
+  await gmail.getByRole("button", { name: "Disconnect" }).click();
+  await expect(gmail.getByRole("button", { name: "Connect" })).toBeVisible();
+});

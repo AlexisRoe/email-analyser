@@ -24,6 +24,17 @@
     "allow-save-attachment-zip",
     "allow-export-report",
     "allow-get-settings",
-    "allow-set-settings"
+    "allow-set-settings",
+    "allow-get-integrations",
+    "allow-clear-vt-key",
+    "allow-set-oauth-client-id",
+    "allow-set-siem-settings",
+    "allow-set-siem-token",
+    "allow-test-siem",
+    "allow-preview-siem-event",
+    "allow-list-accounts",
+    "allow-connect-account",
+    "allow-disconnect-account",
+    "allow-export-my-data"
   ]
 }

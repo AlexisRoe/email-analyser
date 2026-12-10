@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
+  type AccountId,
   type AppError,
   type AttachmentId,
   commands,
@@ -12,7 +13,9 @@ import {
   type HexRequest,
   type Label,
   type MessageId,
+  type Provider,
   type Settings,
+  type SiemSettings,
   type UserVerdict,
 } from "./bindings";
 
@@ -42,6 +45,8 @@ export const queryKeys = {
   safeBody: (id: MessageId) => ["safe-body", id] as const,
   rawEml: (id: MessageId) => ["raw-eml", id] as const,
   settings: ["settings"] as const,
+  integrations: ["integrations"] as const,
+  accounts: ["accounts"] as const,
 };
 
 export function useAppInfo() {
@@ -133,9 +138,86 @@ export function useSettings() {
 }
 
 export function useSetSettings() {
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (settings: Settings) => unwrap(commands.setSettings(settings)),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.settings }),
   });
+}
+
+/** Integration settings with secret hints (never the secrets). */
+export function useIntegrations() {
+  return useQuery({
+    queryKey: queryKeys.integrations,
+    queryFn: () => unwrap(commands.getIntegrations()),
+  });
+}
+
+/** Mutation that refreshes the integrations afterwards. */
+function useIntegrationMutation<V, T>(run: (v: V) => Promise<T>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.integrations }),
+  });
+}
+
+/** Write-only: the key goes to the core's keychain; only its last four characters come back. */
+export function useSetVtKey() {
+  return useIntegrationMutation((key: string) => unwrap(commands.setVtKey(key)));
+}
+
+export function useClearVtKey() {
+  return useIntegrationMutation(() => unwrap(commands.clearVtKey()));
+}
+
+export function useSetOauthClientId() {
+  return useIntegrationMutation((v: { provider: Provider; clientId: string }) =>
+    unwrap(commands.setOauthClientId(v.provider, v.clientId)),
+  );
+}
+
+export function useSetSiemSettings() {
+  return useIntegrationMutation((siem: SiemSettings) => unwrap(commands.setSiemSettings(siem)));
+}
+
+/** Write-only, like the VirusTotal key. */
+export function useSetSiemToken() {
+  return useIntegrationMutation((token: string) => unwrap(commands.setSiemToken(token)));
+}
+
+export function useTestSiem() {
+  return useMutation({ mutationFn: () => unwrap(commands.testSiem()) });
+}
+
+/** Exact JSON of the next SIEM event; plain text, rendered as text only. */
+export function usePreviewSiemEvent() {
+  return useMutation({ mutationFn: () => unwrap(commands.previewSiemEvent()) });
+}
+
+export function useAccounts() {
+  return useQuery({ queryKey: queryKeys.accounts, queryFn: () => unwrap(commands.listAccounts()) });
+}
+
+export function useConnectAccount() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (provider: Provider) => unwrap(commands.connectAccount(provider)),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.accounts }),
+  });
+}
+
+export function useDisconnectAccount() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: AccountId) => unwrap(commands.disconnectAccount(id)),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.accounts }),
+  });
+}
+
+/** Core asks where to save the ZIP; `false` when the user cancelled. */
+export function useExportMyData() {
+  return useMutation({ mutationFn: () => unwrap(commands.exportMyData()) });
 }
 
 export function useReanalyse() {
@@ -182,7 +264,11 @@ export function useDeleteMessages() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (scope: DeleteScope) => unwrap(commands.deleteMessages(scope)),
-    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.messages }),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.messages }),
+        client.invalidateQueries({ queryKey: queryKeys.accounts }),
+      ]),
   });
 }
 

@@ -32,6 +32,7 @@ export async function renderAt(path: string, ui: ReactNode) {
   const paths = [
     "/",
     "/settings",
+    "/accounts",
     "/case/$id/body",
     "/case/$id/headers",
     "/case/$id/attachments",

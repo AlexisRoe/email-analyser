@@ -136,6 +136,12 @@ export function CaseMenuPanel({ data, ...a }: { data: CaseMenuData } & CaseMenuA
           hint={strings.nav.settingsHint}
           onClick={a.onClose}
         />
+        <NavLink
+          to="/accounts"
+          title={strings.nav.accounts}
+          hint={strings.nav.accountsHint}
+          onClick={a.onClose}
+        />
         <Button variant="ghost" className="mt-auto justify-start" onClick={a.onClose}>
           {strings.nav.closeMenu}
         </Button>
@@ -145,7 +151,7 @@ export function CaseMenuPanel({ data, ...a }: { data: CaseMenuData } & CaseMenuA
 }
 
 function NavLink(props: {
-  to: "/" | "/settings";
+  to: "/" | "/settings" | "/accounts";
   title: string;
   hint: string;
   onClick: () => void;

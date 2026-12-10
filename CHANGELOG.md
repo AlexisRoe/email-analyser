@@ -6,6 +6,36 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
+Settings and Accounts: appearance, integrations, privacy and retention, erasure, tracked header groups,
+demo mode, about; connect/disconnect cards for Gmail and Microsoft.
+Full notes: [docs/releases/v0.13.0.md](docs/releases/v0.13.0.md).
+
+### Added
+
+- Settings page with section links: Appearance (theme), Integrations, Privacy & retention, Erase data,
+  Tracked header groups, Demo mode, About.
+- Integrations: VirusTotal key (masked, write-only, last four shown, removable) with the VirusTotal
+  notice and the automatic hash/domain lookup toggles; Gmail and Microsoft OAuth client IDs; SIEM
+  export (file, syslog over TLS, HTTPS; ECS JSON or CEF; field groups, addresses and subject
+  excluded/pseudonymised/plain; write-only bearer token; "Send test event"; "Preview next event").
+- Privacy & retention: the six retention classes plus auto-lock, with the concept's ranges;
+  "Export my data".
+- Erase data: one message, one sender, one connected account (with its tokens) or everything, each
+  behind a confirmation dialog.
+- Editor for the tracked header groups shown in the Headers tab.
+- Accounts page (`/accounts`, linked from the menu): one card per provider; read-only scope shown;
+  connect needs a client ID; connected address, expired sign-in, disconnect.
+- Stub commands with Rust-side validation: `get_integrations`, `clear_vt_key`, `set_oauth_client_id`,
+  `set_siem_settings`, `set_siem_token`, `test_siem`, `preview_siem_event`, `list_accounts`,
+  `connect_account`, `disconnect_account`, `export_my_data`; `delete_messages` gains the `account`
+  scope.
+- Demo mode implements all of them; integrations and accounts persist in `localStorage` (hints only,
+  never a key or token). Connecting signs in to a made-up mailbox.
+- Forms use React Hook Form 7.92.0 with `@hookform/resolvers` 7.0.10 (Zod); secret fields are cleared
+  after every submit.
+
 ## [0.12.0] - 2026-12-10
 
 IOCs tab: every link, domain, IP address and image in the email, defanged, with local checks.
@@ -358,7 +388,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.1...v0.10.0

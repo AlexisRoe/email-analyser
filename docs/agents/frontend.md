@@ -70,7 +70,8 @@ export function InboxPage() {
 
 ## Forms
 
-- React Hook Form + Zod resolver (not installed yet; add with exact pins when the first form needs it).
+- React Hook Form + Zod resolver (`zodResolver` from `@hookform/resolvers/zod`). Use `useWatch`, not `watch()` (React Compiler).
+- Secret inputs: `features/settings/SecretField.tsx` (masked, no autofill, cleared after submit, value never in state or toasts).
 - Zod schema next to the form; validate user input only. Rust re-validates every payload.
 
 ## React

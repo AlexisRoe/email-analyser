@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AppError, MessageId, MockCommandHandlers } from "@/ipc/bindings";
 import { createDemoBackend } from "./backend";
 import { DEMO_CASES, phishingCase } from "./index";
+import { DEFAULT_SIEM } from "./integrations";
 import { DEFAULT_SETTINGS } from "./settings";
 
 const PHISH = phishingCase.id;
@@ -321,9 +322,17 @@ test("exportReport succeeds for known ids and writes nothing", () => {
   expect(storage.length).toBe(0);
 });
 
-test("setVtKey returns the last four characters and stores nothing", () => {
-  expect(api.setVtKey({ key: `  ${"k".repeat(60)}5678  ` })).toBe("5678");
-  expect(storage.length).toBe(0);
+test("setVtKey returns the last four characters and stores only that hint", () => {
+  const key = `${"k".repeat(60)}5678`;
+  expect(api.setVtKey({ key: `  ${key}  ` })).toBe("5678");
+  expect(
+    JSON.stringify(
+      [...Array(storage.length).keys()].map((i) => storage.getItem(storage.key(i) ?? "")),
+    ),
+  ).not.toContain(key);
+  expect(api.getIntegrations()).toMatchObject({ vt_key_hint: "5678" });
+  expect(api.clearVtKey()).toBeNull();
+  expect(api.getIntegrations()).toMatchObject({ vt_key_hint: null });
   for (const key of ["", "   ", "has space", "a".repeat(129), "ключ"]) {
     expect(errorKind(() => api.setVtKey({ key }))).toBe("invalid_input");
   }
@@ -396,6 +405,116 @@ test("every command of the bindings has a handler", () => {
       "setVtKey",
       "getSettings",
       "setSettings",
+      "getIntegrations",
+      "clearVtKey",
+      "setOauthClientId",
+      "setSiemSettings",
+      "setSiemToken",
+      "testSiem",
+      "previewSiemEvent",
+      "listAccounts",
+      "connectAccount",
+      "disconnectAccount",
+      "exportMyData",
     ].sort(),
   );
+});
+
+test("integrations default to off and persist across backends", () => {
+  expect(api.getIntegrations()).toEqual({
+    vt_key_hint: null,
+    gmail_client_id: null,
+    microsoft_client_id: null,
+    siem: DEFAULT_SIEM,
+    siem_token_hint: null,
+  });
+  api.setOauthClientId({ provider: "gmail", clientId: " 123-abc.apps.googleusercontent.com " });
+  expect(createDemoBackend({ storage }).getIntegrations()).toMatchObject({
+    gmail_client_id: "123-abc.apps.googleusercontent.com",
+  });
+  api.setOauthClientId({ provider: "gmail", clientId: "" });
+  expect(api.getIntegrations()).toMatchObject({ gmail_client_id: null });
+  expect(errorKind(() => api.setOauthClientId({ provider: "gmail", clientId: "a/b" }))).toBe(
+    "invalid_input",
+  );
+});
+
+test("SIEM settings validate like the core", () => {
+  const ok = {
+    ...DEFAULT_SIEM,
+    enabled: true,
+    target: { kind: "https", url: "https://siem.example/hec" },
+  } as const;
+  expect(api.setSiemSettings({ siem: ok })).toBeNull();
+  expect(api.getIntegrations()).toMatchObject({ siem: ok });
+  const bad = (siem: object) => errorKind(() => api.setSiemSettings({ siem: siem as never }));
+  expect(bad({ ...DEFAULT_SIEM, format: "cef" })).toBe("invalid_input");
+  expect(bad({ ...DEFAULT_SIEM, target: { kind: "https", url: "http://x" } })).toBe(
+    "invalid_input",
+  );
+  expect(bad({ ...DEFAULT_SIEM, target: { kind: "https", url: "https://u@x" } })).toBe(
+    "invalid_input",
+  );
+  expect(bad({ ...DEFAULT_SIEM, target: { kind: "syslog", host: "a/b", port: 6514 } })).toBe(
+    "invalid_input",
+  );
+  expect(bad({ ...DEFAULT_SIEM, target: { kind: "syslog", host: "x", port: 0 } })).toBe(
+    "invalid_input",
+  );
+  expect(bad({ ...DEFAULT_SIEM, extra: true })).toBe("invalid_input");
+});
+
+test("SIEM token: hint only; test needs export on; preview applies privacy options", () => {
+  expect(api.setSiemToken({ token: "secret-token-wxyz" })).toBe("wxyz");
+  expect(JSON.stringify(api.getIntegrations())).not.toContain("secret-token");
+  expect(errorKind(() => api.setSiemToken({ token: " " }))).toBe("invalid_input");
+  expect(errorKind(() => api.testSiem())).toBe("invalid_input");
+  api.setSiemSettings({ siem: { ...DEFAULT_SIEM, enabled: true } });
+  expect(api.testSiem()).toBeNull();
+  const excluded = JSON.parse(api.previewSiemEvent() as string);
+  expect(excluded).not.toHaveProperty("email.subject");
+  expect(excluded).toHaveProperty("file.hash.sha256");
+  api.setSiemSettings({
+    siem: {
+      ...DEFAULT_SIEM,
+      fields: { indicators: false, sender_domain_and_date: false, personal_data: "pseudonymised" },
+    },
+  });
+  const pseudo = JSON.parse(api.previewSiemEvent() as string);
+  expect(pseudo["email.subject"]).toMatch(/^hmac:/);
+  expect(pseudo).not.toHaveProperty("file.hash.sha256");
+  expect(pseudo).not.toHaveProperty("email.from.domain");
+});
+
+test("accounts: connect needs a client ID, disconnect and erase remove them", () => {
+  expect(api.listAccounts()).toEqual([]);
+  expect(errorKind(() => api.connectAccount({ provider: "gmail" }))).toBe("invalid_input");
+  api.setOauthClientId({ provider: "gmail", clientId: "abc" });
+  const gmail = api.connectAccount({ provider: "gmail" }) as { id: string; address: string };
+  expect(gmail.address).toBe("analyst@example.com");
+  expect(api.connectAccount({ provider: "gmail" })).toEqual(gmail);
+  expect(createDemoBackend({ storage }).listAccounts()).toEqual([gmail]);
+  expect(api.disconnectAccount({ id: gmail.id })).toBeNull();
+  expect(api.listAccounts()).toEqual([]);
+  expect(errorKind(() => api.disconnectAccount({ id: gmail.id }))).toBe("not_found");
+  expect(errorKind(() => api.disconnectAccount({ id: "../x" }))).toBe("invalid_input");
+
+  const again = api.connectAccount({ provider: "gmail" }) as { id: string };
+  expect(api.deleteMessages({ scope: { scope: "account", id: again.id } })).toBe(0);
+  expect(api.listAccounts()).toEqual([]);
+  expect(errorKind(() => api.deleteMessages({ scope: { scope: "account", id: "x" } }))).toBe(
+    "invalid_input",
+  );
+});
+
+test("exportMyData reports saved without writing anything", () => {
+  expect(api.exportMyData()).toBe(true);
+  expect(storage.length).toBe(0);
+});
+
+test("corrupt stored integrations fall back to defaults", () => {
+  storage.setItem("ea.demo.integrations", JSON.stringify({ vt_key_hint: "toolong" }));
+  expect(api.getIntegrations()).toMatchObject({ vt_key_hint: null, siem: DEFAULT_SIEM });
+  storage.setItem("ea.demo.integrations", "{");
+  expect(api.listAccounts()).toEqual([]);
 });

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-siem-token"
+description = "Enables the set_siem_token command without any pre-configured scope."
+commands.allow = ["set_siem_token"]
+
+[[permission]]
+identifier = "deny-set-siem-token"
+description = "Denies the set_siem_token command without any pre-configured scope."
+commands.deny = ["set_siem_token"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-test-siem"
+description = "Enables the test_siem command without any pre-configured scope."
+commands.allow = ["test_siem"]
+
+[[permission]]
+identifier = "deny-test-siem"
+description = "Denies the test_siem command without any pre-configured scope."
+commands.deny = ["test_siem"]
