@@ -31,6 +31,10 @@ const ICONS: Record<CaseTab["to"], LucideIcon> = {
   "/case/$id/iocs": ScanSearch,
 };
 
+/** Top-bar tab link: underlined and bold when current. Shared with `PageNav`. */
+export const TAB_LINK =
+  "group flex min-h-11 items-center border-transparent border-b-2 px-3 text-muted-foreground hover:text-foreground focus-visible:text-foreground data-[status=active]:border-primary data-[status=active]:font-medium data-[status=active]:text-foreground";
+
 type CaseTabsProps = { id: string; tabs: readonly CaseTab[] };
 
 /**
@@ -45,11 +49,7 @@ export function CaseTabs({ id, tabs }: CaseTabsProps) {
           const Icon = ICONS[to];
           return (
             <li key={to}>
-              <Link
-                to={to}
-                params={{ id }}
-                className="group flex min-h-11 items-center border-transparent border-b-2 px-3 text-muted-foreground hover:text-foreground focus-visible:text-foreground data-[status=active]:border-primary data-[status=active]:font-medium data-[status=active]:text-foreground"
-              >
+              <Link to={to} params={{ id }} className={TAB_LINK}>
                 <Icon aria-hidden className="size-4 shrink-0" />
                 {/* Collapsed via width, not `display`, so the label stays the accessible name. */}
                 <span className="flex max-w-0 items-center gap-2 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity,margin] duration-200 group-hover:ml-2 group-hover:max-w-48 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-48 group-focus-visible:opacity-100 group-data-[status=active]:ml-2 group-data-[status=active]:max-w-48 group-data-[status=active]:opacity-100 motion-reduce:transition-none">

@@ -12,6 +12,7 @@ export const strings = {
     accountsHint: "Connect Gmail or Microsoft 365",
     caseMenu: "Case menu",
     goTo: "Go to",
+    back: "Back",
     help: "Help",
     helpHint: "How to read the findings",
     closeMenu: "Close menu",

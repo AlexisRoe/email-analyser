@@ -1,17 +1,21 @@
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, useMatchRoute } from "@tanstack/react-router";
+import { Settings } from "lucide-react";
 import { CaseMenu } from "@/components/CaseMenu";
 import { CaseTabs } from "@/components/CaseTabs";
 import { DemoBadge } from "@/components/DemoBadge";
+import { PageNav } from "@/components/PageNav";
 import { TopBar } from "@/components/TopBar";
 import { useCaseTabs } from "@/hooks/use-case-tabs";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { useTheme } from "@/hooks/use-theme";
+import { strings } from "@/lib/strings";
 import { CaseMenuConnected } from "./CaseMenuConnected";
 
 export function Layout() {
   const caseTabs = useCaseTabs();
   useTheme(); // keeps `.dark` in sync on every page
   const demo = useDemoMode();
+  const onSettings = useMatchRoute()({ to: "/settings" }) !== false;
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <TopBar
@@ -21,7 +25,13 @@ export function Layout() {
             <DemoBadge onExit={demo.locked ? undefined : () => demo.setEnabled(false)} />
           ) : undefined
         }
-        tabs={caseTabs ? <CaseTabs id={caseTabs.id} tabs={caseTabs.tabs} /> : undefined}
+        tabs={
+          caseTabs ? (
+            <CaseTabs id={caseTabs.id} tabs={caseTabs.tabs} />
+          ) : onSettings ? (
+            <PageNav to="/settings" label={strings.nav.settings} icon={Settings} />
+          ) : undefined
+        }
       />
       <main className="flex-1 overflow-auto p-6">
         <Outlet />

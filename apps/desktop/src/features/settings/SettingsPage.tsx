@@ -1,4 +1,3 @@
-import { PageHeader } from "@/components/PageHeader";
 import { SubBar } from "@/components/SubBar";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useDemoMode } from "@/hooks/use-demo-mode";
@@ -36,37 +35,37 @@ export function SettingsPage() {
       <SubBar>
         <SettingsNav />
       </SubBar>
-      <div className="mx-auto flex w-full max-w-4xl flex-col pt-6">
-        <PageHeader title={t.title} />
+      <h2 className="sr-only">{t.title}</h2>
+      <div className="pt-6">
         <TabsContent value="appearance">
           <AppearanceSection theme={theme} onChange={setTheme} />
         </TabsContent>
         <TabsContent value="integrations">
           <SettingsSection id="integrations" title={t.integrations}>
-            <VirusTotalCard
-              keyHint={vt.keyHint}
-              autoHash={vt.autoHash}
-              autoDomain={vt.autoDomain}
-              ready={vt.ready}
-              onSaveKey={vt.saveKey}
-              onRemoveKey={vt.removeKey}
-              onAuto={vt.setAuto}
-            />
-            <hr />
-            <MailProvidersCard clientIds={mail.clientIds} onSave={mail.save} />
-            <hr />
-            {siem.siem ? (
-              <SiemCard
-                key={JSON.stringify(siem.siem)}
-                siem={siem.siem}
-                tokenHint={siem.tokenHint}
-                previewText={siem.previewText}
-                onSave={siem.save}
-                onSaveToken={siem.saveToken}
-                onTest={siem.test}
-                onPreview={siem.preview}
+            <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2 2xl:grid-cols-3">
+              <VirusTotalCard
+                keyHint={vt.keyHint}
+                autoHash={vt.autoHash}
+                autoDomain={vt.autoDomain}
+                ready={vt.ready}
+                onSaveKey={vt.saveKey}
+                onRemoveKey={vt.removeKey}
+                onAuto={vt.setAuto}
               />
-            ) : null}
+              <MailProvidersCard clientIds={mail.clientIds} onSave={mail.save} />
+              {siem.siem ? (
+                <SiemCard
+                  key={JSON.stringify(siem.siem)}
+                  siem={siem.siem}
+                  tokenHint={siem.tokenHint}
+                  previewText={siem.previewText}
+                  onSave={siem.save}
+                  onSaveToken={siem.saveToken}
+                  onTest={siem.test}
+                  onPreview={siem.preview}
+                />
+              ) : null}
+            </div>
           </SettingsSection>
         </TabsContent>
         <TabsContent value="privacy">
