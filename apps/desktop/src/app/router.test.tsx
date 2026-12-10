@@ -21,7 +21,7 @@ test("every route renders its page inside the shell", async () => {
   expect(
     await screen.findByRole("heading", { name: "Open an email to inspect it" }),
   ).toBeInTheDocument();
-  expect(screen.getByText("Analysis runs on this computer")).toBeInTheDocument();
+  expect(screen.queryByText("Analysis runs on this computer")).not.toBeInTheDocument();
   expect(screen.queryByRole("navigation", { name: "Case sections" })).not.toBeInTheDocument();
 
   await goto("/settings");
