@@ -25,6 +25,8 @@ export type EvidenceRow = { label: string; value: string };
 /** One finding, numbered in reading order, with everything the Body tab shows for it. */
 export type BodyFinding = {
   n: number;
+  /** Stable rule id from the engine (`link.text_mismatch`). */
+  code: string;
   severity: Severity;
   summary: string;
   why: string;
@@ -39,6 +41,8 @@ export type BodyFinding = {
   headerIndexes: number[];
   /** `document.attachments` indexes the finding points at. */
   attachmentIndexes: number[];
+  /** `document.ioc` entries the finding points at. */
+  iocs: { ioc: IocKind; index: number }[];
 };
 
 export type HeaderRow = { name: string; value: string; findings: BodyFinding[] };
@@ -220,6 +224,7 @@ export function buildBodyModel(report: Report, safeHtml: string): BodyModel {
 
   const findings: BodyFinding[] = sorted.map(({ f, placement }, i) => ({
     n: i + 1,
+    code: f.code,
     severity: f.severity,
     summary: f.summary,
     why: f.why,
@@ -230,6 +235,7 @@ export function buildBodyModel(report: Report, safeHtml: string): BodyModel {
     openIn: openInOf(f.anchors),
     headerIndexes: f.anchors.flatMap((a) => (a.kind === "header" ? [a.index] : [])),
     attachmentIndexes: f.anchors.flatMap((a) => (a.kind === "attachment" ? [a.index] : [])),
+    iocs: f.anchors.flatMap((a) => (a.kind === "ioc" ? [{ ioc: a.ioc, index: a.index }] : [])),
   }));
 
   const headerRows: HeaderRow[] = [...block.entries()]

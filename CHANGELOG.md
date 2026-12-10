@@ -6,6 +6,26 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-10
+
+IOCs tab: every link, domain, IP address and image in the email, defanged, with local checks.
+Full notes: [docs/releases/v0.12.0.md](docs/releases/v0.12.0.md).
+
+### Added
+
+- IOCs tab with four sub-tabs whose counts add up to the tab badge: Links (reader sees / click goes
+  to / check), Domains (appears in, relation to sender and your organisation, lookalikes),
+  IP addresses (Received hop, reported name, SPF, private ranges) and Images (cards; nothing is
+  loaded or rendered).
+- "Flagged only" filter and "Copy all IOCs" (defanged, one per line, no duplicates).
+- "Check URL" on http(s) links: the VirusTotal notice (`lib/notices.ts`) is shown before the first
+  lookup of the session; results come from the stored report. "WHOIS · DNS" is shown disabled with a
+  tooltip until the core has lookups.
+- "Findings in Links/Domains/IP addresses/Images" (numbered as on the Body tab, detail card outlines
+  the row) and "What to look for" per sub-tab.
+- Case tabs show counts and a red dot when a risk finding points into the section.
+- `refang()` with round-trip tests for `defang()`.
+
 ## [0.11.0] - 2026-12-09
 
 Attachments tab: what each file claims to be and actually is, a paged hex view and the export contract.
@@ -338,7 +358,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.0...v0.9.1
