@@ -5,7 +5,9 @@
 //! Inputs are validated with newtypes and `deny_unknown_fields`; outputs never contain raw
 //! message bytes, raw HTML, file paths or secrets.
 
+pub mod accounts;
 pub mod app;
+pub mod integrations;
 pub mod investigate;
 pub mod messages;
 pub mod settings;
@@ -33,5 +35,16 @@ pub(crate) fn collect() -> Commands<tauri::Wry> {
         settings::set_vt_key,
         settings::get_settings,
         settings::set_settings,
+        integrations::get_integrations,
+        integrations::clear_vt_key,
+        integrations::set_oauth_client_id,
+        integrations::set_siem_settings,
+        integrations::set_siem_token,
+        integrations::test_siem,
+        integrations::preview_siem_event,
+        accounts::list_accounts,
+        accounts::connect_account,
+        accounts::disconnect_account,
+        accounts::export_my_data,
     ]
 }

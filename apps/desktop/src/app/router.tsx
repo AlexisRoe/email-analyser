@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { z } from "zod";
+import { AccountsPage } from "@/features/accounts/AccountsPage";
 import { AttachmentsPage } from "@/features/case/AttachmentsPage";
 import { BodyPage } from "@/features/case/BodyPage";
 import { CaseLayout } from "@/features/case/CaseLayout";
@@ -54,11 +55,17 @@ const settingsRoute = createRoute({
   path: "/settings",
   component: SettingsPage,
 });
+const accountsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/accounts",
+  component: AccountsPage,
+});
 
 const routeTree = rootRoute.addChildren([
   casesRoute,
   caseRoute.addChildren([caseIndexRoute, bodyRoute, headersRoute, attachmentsRoute, iocsRoute]),
   settingsRoute,
+  accountsRoute,
 ]);
 
 export const router = createRouter({ routeTree });

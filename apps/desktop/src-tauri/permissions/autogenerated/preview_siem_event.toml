@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-siem-event"
+description = "Enables the preview_siem_event command without any pre-configured scope."
+commands.allow = ["preview_siem_event"]
+
+[[permission]]
+identifier = "deny-preview-siem-event"
+description = "Denies the preview_siem_event command without any pre-configured scope."
+commands.deny = ["preview_siem_event"]

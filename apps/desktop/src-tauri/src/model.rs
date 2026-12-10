@@ -21,9 +21,7 @@ impl TryFrom<String> for AttachmentId {
     type Error = &'static str;
 
     fn try_from(value: String) -> Result<Self, Self::Error> {
-        let valid = value.len() == 36
-            && value.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f' | b'-'));
-        if valid { Ok(Self(value)) } else { Err("invalid attachment id") }
+        if is_uuid(&value) { Ok(Self(value)) } else { Err("invalid attachment id") }
     }
 }
 
@@ -31,6 +29,39 @@ impl From<AttachmentId> for String {
     fn from(id: AttachmentId) -> Self {
         id.0
     }
+}
+
+/// Mail provider of a connected account (concept: Mail sources).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum Provider {
+    Gmail,
+    Microsoft,
+}
+
+/// Identifier of a connected mail account (a UUID). Validated on deserialisation.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[serde(try_from = "String", into = "String")]
+#[specta(transparent)]
+pub struct AccountId(String);
+
+impl TryFrom<String> for AccountId {
+    type Error = &'static str;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        if is_uuid(&value) { Ok(Self(value)) } else { Err("invalid account id") }
+    }
+}
+
+impl From<AccountId> for String {
+    fn from(id: AccountId) -> Self {
+        id.0
+    }
+}
+
+/// Lower-case hyphenated UUID shape (36 characters).
+fn is_uuid(value: &str) -> bool {
+    value.len() == 36 && value.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f' | b'-'))
 }
 
 /// Result of one authentication check.
@@ -135,6 +166,12 @@ mod tests {
         for bad in ["", "abc", "../../etc/passwd", &"A".repeat(36), &"a".repeat(37)] {
             assert!(AttachmentId::try_from(bad.to_owned()).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn account_id_accepts_uuid_only() {
+        assert!(AccountId::try_from("123e4567-e89b-12d3-a456-426614174000".to_owned()).is_ok());
+        assert!(AccountId::try_from("../x".to_owned()).is_err());
     }
 
     #[test]

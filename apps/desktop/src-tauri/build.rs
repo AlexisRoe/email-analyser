@@ -22,6 +22,17 @@ const COMMANDS: &[&str] = &[
     "export_report",
     "get_settings",
     "set_settings",
+    "get_integrations",
+    "clear_vt_key",
+    "set_oauth_client_id",
+    "set_siem_settings",
+    "set_siem_token",
+    "test_siem",
+    "preview_siem_event",
+    "list_accounts",
+    "connect_account",
+    "disconnect_account",
+    "export_my_data",
 ];
 
 fn main() {

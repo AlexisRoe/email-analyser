@@ -8,10 +8,19 @@ import {
   type MessageSummary_Serialize,
   type MockCommandHandlers,
   type ReputationEntry,
+  type SiemSettings,
   type Status,
   type StoredReport_Serialize,
 } from "@/ipc/bindings";
 import { DEMO_CASES, type DemoCase, SAMPLE_EML } from "./index";
+import {
+  clientIdSchema,
+  type DemoIntegrations,
+  isValidSiem,
+  loadIntegrations,
+  saveIntegrations,
+  tokenSchema,
+} from "./integrations";
 import { isValidSettings, loadSettings, saveSettings } from "./settings";
 
 // Limits mirror src-tauri (model.rs, commands/*.rs).
@@ -23,6 +32,9 @@ const MAX_ADDRESS_LEN = 320;
 const MAX_HEX_ROWS = 256;
 const MAX_LIST = 500;
 const MAX_KEY_LEN = 128;
+const UUID = /^[0-9a-f-]{36}$/;
+/** Made-up mailbox per provider (reserved example domains). */
+const DEMO_ADDRESS = { gmail: "analyst@example.com", microsoft: "analyst@example.org" } as const;
 const ROW_BYTES = 16;
 /** Magic bytes the demo highlights in row 0 of an attachment (the core uses its type sniffer). */
 const MAGIC = ["%PDF-", "<html", "PK\u0003\u0004", "\u0089PNG"];
@@ -78,6 +90,16 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
   let imports = 0;
 
   for (const c of DEMO_CASES) entries.set(c.id, { data: structuredClone(c), status: "done" });
+
+  const integrations = (change?: (s: DemoIntegrations) => void): DemoIntegrations => {
+    const state = loadIntegrations(storage);
+    if (change) {
+      change(state);
+      saveIntegrations(storage, state);
+    }
+    return state;
+  };
+  const isAccountId = (id: string) => UUID.test(id);
 
   const find = (id: MessageId): Entry => entries.get(id) ?? fail("not_found");
   const findDone = (id: MessageId): Entry => {
@@ -223,6 +245,13 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
       let victims: MessageId[];
       if (scope.scope === "all") {
         victims = [...entries.keys()];
+      } else if (scope.scope === "account") {
+        if (!isAccountId(scope.id)) fail("invalid_input");
+        // Demo messages come from files, never from an account: only the account and tokens go.
+        integrations((st) => {
+          st.accounts = st.accounts.filter((a) => a.id !== scope.id);
+        });
+        victims = [];
       } else if (scope.scope === "sender") {
         const address = scope.address.trim().toLowerCase();
         if (address === "" || address.length > MAX_ADDRESS_LEN) fail("invalid_input");
@@ -284,11 +313,15 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
       return null;
     },
 
-    // The key is validated like the real command and then dropped: demo never stores secrets.
+    // The key is validated like the real command and then dropped: demo keeps only the hint.
     setVtKey: ({ key }) => {
       const k = key.trim();
       if (k === "" || k.length > MAX_KEY_LEN || !/^[A-Za-z0-9]+$/.test(k)) fail("invalid_input");
-      return k.slice(-4);
+      const hint = k.slice(-4);
+      integrations((st) => {
+        st.vt_key_hint = hint;
+      });
+      return hint;
     },
 
     getSettings: () => loadSettings(storage),
@@ -298,5 +331,119 @@ export function createDemoBackend(options: DemoBackendOptions = {}): MockCommand
       saveSettings(storage, settings);
       return null;
     },
+
+    getIntegrations: () => {
+      const { accounts: _, ...status } = integrations();
+      return status;
+    },
+
+    clearVtKey: () => {
+      integrations((st) => {
+        st.vt_key_hint = null;
+      });
+      return null;
+    },
+
+    setOauthClientId: ({ provider, clientId }) => {
+      const id = clientId.trim();
+      if (!clientIdSchema.safeParse(id).success) fail("invalid_input");
+      integrations((st) => {
+        st[`${provider}_client_id`] = id === "" ? null : id;
+      });
+      return null;
+    },
+
+    setSiemSettings: ({ siem }) => {
+      if (!isValidSiem(siem)) fail("invalid_input");
+      integrations((st) => {
+        st.siem = structuredClone(siem);
+      });
+      return null;
+    },
+
+    // Validated like the real command and then dropped: demo keeps only the hint.
+    setSiemToken: ({ token }) => {
+      const parsed = tokenSchema.safeParse(token);
+      if (!parsed.success) fail("invalid_input");
+      const hint = parsed.data.slice(-4);
+      integrations((st) => {
+        st.siem_token_hint = hint;
+      });
+      return hint;
+    },
+
+    // Demo sends nothing; it only checks there is something to send to.
+    testSiem: () => {
+      if (!integrations().siem.enabled) fail("invalid_input");
+      return null;
+    },
+
+    previewSiemEvent: () => siemPreview(integrations().siem),
+
+    listAccounts: () => integrations().accounts,
+
+    // No browser sign-in in demo: requires a client ID, then "connects" a made-up mailbox.
+    connectAccount: ({ provider }) => {
+      const state = integrations();
+      if (state[`${provider}_client_id`] === null) fail("invalid_input");
+      const existing = state.accounts.find((a) => a.provider === provider);
+      if (existing) return existing;
+      const account = {
+        id: crypto.randomUUID(),
+        provider,
+        address: DEMO_ADDRESS[provider],
+        connected_at: new Date().toISOString(),
+        needs_reauth: false,
+      };
+      integrations((st) => {
+        st.accounts.push(account);
+      });
+      return account;
+    },
+
+    disconnectAccount: ({ id }) => {
+      if (!isAccountId(id)) fail("invalid_input");
+      const before = integrations().accounts.length;
+      const after = integrations((st) => {
+        st.accounts = st.accounts.filter((a) => a.id !== id);
+      });
+      if (after.accounts.length === before) fail("not_found");
+      return null;
+    },
+
+    // Demo has no save dialog and writes nothing.
+    exportMyData: () => true,
   };
+}
+
+/** Synthetic event with the privacy options applied, shaped like the core's ECS output. */
+function siemPreview(siem: SiemSettings): string {
+  const event: Record<string, unknown> = {
+    "@timestamp": "2026-01-01T09:00:00Z",
+    "event.kind": "alert",
+    "event.action": "email-analysed",
+    "email_analyser.verdict": "phishing",
+    "email_analyser.score": 82,
+    "email_analyser.findings": ["reply_to_mismatch", "lookalike_domain"],
+    "email_analyser.auth": { spf: "fail", dkim: "none", dmarc: "fail" },
+  };
+  if (siem.fields.indicators) {
+    event["file.hash.sha256"] = ["9f2c…e1a0"];
+    event["url.registered_domain"] = ["paypa1-secure.example"];
+  }
+  if (siem.fields.sender_domain_and_date) {
+    event["email.from.domain"] = "paypa1-secure.example";
+    event["email.origination_timestamp"] = "2026-01-01T08:58:00Z";
+  }
+  const personal = {
+    excluded: null,
+    pseudonymised: { from: "hmac:3b1f…77c2", to: "hmac:a90e…0d14", subject: "hmac:5c22…9be1" },
+    plain: { from: "billing@paypa1-secure.example", to: "you@example.com", subject: "Invoice" },
+  }[siem.fields.personal_data];
+  if (personal) {
+    event["email.from.address"] = personal.from;
+    event["email.to.address"] = personal.to;
+    event["email.subject"] = personal.subject;
+  }
+  return JSON.stringify(event, null, 2);
 }

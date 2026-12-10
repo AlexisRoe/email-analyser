@@ -57,6 +57,31 @@ export const commands = {
 	getSettings: (options?: InvokeOptions) => typedError<Settings, AppError>(__TAURI_INVOKE("get_settings", undefined, options)),
 	/**  Replaces the settings after validating every value. */
 	setSettings: (settings: Settings, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_settings", { settings }, options)),
+	/**  Returns the integration settings and which secrets are stored (hints only). */
+	getIntegrations: (options?: InvokeOptions) => typedError<IntegrationStatus_Serialize, AppError>(__TAURI_INVOKE("get_integrations", undefined, options)),
+	/**  Removes the VirusTotal key from the keychain; lookups stop. */
+	clearVtKey: (options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("clear_vt_key", undefined, options)),
+	/**  Sets the user's own OAuth client ID for a provider; an empty string removes it. */
+	setOauthClientId: (provider: Provider, clientId: string, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_oauth_client_id", { provider, clientId }, options)),
+	/**  Replaces the SIEM export settings after validating the target. */
+	setSiemSettings: (siem: SiemSettings, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("set_siem_settings", { siem }, options)),
+	/**  Stores the HTTPS bearer token in the keychain; returns its last four characters. */
+	setSiemToken: (token: string, options?: InvokeOptions) => typedError<string, AppError>(__TAURI_INVOKE("set_siem_token", { token }, options)),
+	/**  Sends one synthetic test event to the configured target. */
+	testSiem: (options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("test_siem", undefined, options)),
+	/**  Returns the exact JSON of the next event (synthetic values) with the current privacy options. */
+	previewSiemEvent: (options?: InvokeOptions) => typedError<string, AppError>(__TAURI_INVOKE("preview_siem_event", undefined, options)),
+	/**  Lists connected accounts. */
+	listAccounts: (options?: InvokeOptions) => typedError<Account[], AppError>(__TAURI_INVOKE("list_accounts", undefined, options)),
+	/**  Signs in with the provider (system browser, PKCE) using the client ID from Settings. */
+	connectAccount: (provider: Provider, options?: InvokeOptions) => typedError<Account, AppError>(__TAURI_INVOKE("connect_account", { provider }, options)),
+	/**  Disconnects an account and deletes its tokens; messages already imported stay. */
+	disconnectAccount: (id: AccountId, options?: InvokeOptions) => typedError<null, AppError>(__TAURI_INVOKE("disconnect_account", { id }, options)),
+	/**
+	 *  "Export my data" (GDPR Art. 15/20): the core asks where to save and writes a ZIP with all
+	 *  reports as JSON and the stored `.eml` files. `false` if the user cancelled; no path returned.
+	 */
+	exportMyData: (options?: InvokeOptions) => typedError<boolean, AppError>(__TAURI_INVOKE("export_my_data", undefined, options)),
 };
 
 /** Events */
@@ -65,6 +90,21 @@ export const events = {
 };
 
 /* Types */
+/**  A connected Gmail or Microsoft account. No tokens. */
+export type Account = {
+	id: AccountId,
+	provider: Provider,
+	/**  Mailbox address as reported by the provider. */
+	address: string,
+	/**  RFC 3339 time of the sign-in. */
+	connected_at: string,
+	/**  The refresh token expired (e.g. Gmail "Testing" projects after 7 days): sign in again. */
+	needs_reauth: boolean,
+};
+
+/**  Identifier of a connected mail account (a UUID). Validated on deserialisation. */
+export type AccountId = string;
+
 /**  Emitted when an analysis (or re-analysis) has finished and the report is stored. */
 export type AnalysisDone = {
 	id: MessageId,
@@ -179,6 +219,8 @@ export type DeleteScope =
 { scope: "messages"; ids: MessageId[] } | 
 /**  Every message from one sender address. */
 { scope: "sender"; address: string } | 
+/**  Every message fetched from one connected account, plus its tokens. */
+{ scope: "account"; id: AccountId } | 
 /**  Everything the app stores. */
 { scope: "all" };
 
@@ -308,6 +350,31 @@ export type ImageIoc_Serialize = {
 };
 
 export type ImageType = "remote" | "cid" | "data";
+
+/**  What the Integrations settings show. No secrets: only whether they are set. */
+export type IntegrationStatus = IntegrationStatus_Serialize | IntegrationStatus_Deserialize;
+
+/**  What the Integrations settings show. No secrets: only whether they are set. */
+export type IntegrationStatus_Deserialize = {
+	/**  Last four characters of the stored VirusTotal key, `None` if no key. */
+	vt_key_hint?: string | null,
+	gmail_client_id?: string | null,
+	microsoft_client_id?: string | null,
+	siem: SiemSettings,
+	/**  Last four characters of the stored SIEM bearer token, `None` if none. */
+	siem_token_hint?: string | null,
+};
+
+/**  What the Integrations settings show. No secrets: only whether they are set. */
+export type IntegrationStatus_Serialize = {
+	/**  Last four characters of the stored VirusTotal key, `None` if no key. */
+	vt_key_hint: string | null,
+	gmail_client_id: string | null,
+	microsoft_client_id: string | null,
+	siem: SiemSettings,
+	/**  Last four characters of the stored SIEM bearer token, `None` if none. */
+	siem_token_hint: string | null,
+};
 
 /**  Which kind of indicator an [`Anchor`] points into. */
 export type IocKind = "link" | "domain" | "ip" | "image";
@@ -453,6 +520,14 @@ export type ParsedDocument_Serialize = {
 	ioc: Iocs_Serialize,
 };
 
+/**  How sender/recipient addresses and the subject are exported. */
+export type PersonalData = "excluded" | 
+/**  HMAC-SHA256 with a local key. */
+"pseudonymised" | "plain";
+
+/**  Mail provider of a connected account (concept: Mail sources). */
+export type Provider = "gmail" | "microsoft";
+
 /**  One `Received` hop. Hop 0 is closest to the recipient. */
 export type ReceivedHop = ReceivedHop_Serialize | ReceivedHop_Deserialize;
 
@@ -552,6 +627,39 @@ export type Severity =
 /**  Checked and fine (e.g. authentication passed). */
 "verified";
 
+/**
+ *  Optional field groups of a SIEM event. Verdict, score, findings and auth results are always
+ *  included; bodies, attachments and full URLs never.
+ */
+export type SiemFields = {
+	/**  Attachment hashes and link domains. */
+	indicators: boolean,
+	sender_domain_and_date: boolean,
+	personal_data: PersonalData,
+};
+
+/**  Event format. CEF only over syslog. */
+export type SiemFormat = "ecs_json" | "cef";
+
+/**  SIEM export settings. Off and privacy-friendly by default. */
+export type SiemSettings = {
+	enabled: boolean,
+	target: SiemTarget,
+	format: SiemFormat,
+	fields: SiemFields,
+	/**  Also send an event after each re-analysis. */
+	on_reanalysis: boolean,
+};
+
+/**  Where SIEM events go (concept: SIEM export). */
+export type SiemTarget = 
+/**  NDJSON files in a folder the core asks for with its own dialog. */
+{ kind: "file" } | 
+/**  RFC 5425 syslog over TLS. */
+{ kind: "syslog"; host: string; port: number } | 
+/**  HTTPS POST batches (Splunk HEC, Elastic, webhook); bearer token in the keychain. */
+{ kind: "https"; url: string };
+
 /**  Processing state of a message. */
 export type Status = "analysing" | "done" | "failed";
 
@@ -650,6 +758,17 @@ export type MockCommandHandlers = {
     setVtKey: (args: { key: string }) => string | Promise<string>,
     getSettings: () => Settings | Promise<Settings>,
     setSettings: (args: { settings: Settings }) => null | Promise<null>,
+    getIntegrations: () => IntegrationStatus_Serialize | Promise<IntegrationStatus_Serialize>,
+    clearVtKey: () => null | Promise<null>,
+    setOauthClientId: (args: { provider: Provider; clientId: string }) => null | Promise<null>,
+    setSiemSettings: (args: { siem: SiemSettings }) => null | Promise<null>,
+    setSiemToken: (args: { token: string }) => string | Promise<string>,
+    testSiem: () => null | Promise<null>,
+    previewSiemEvent: () => string | Promise<string>,
+    listAccounts: () => Account[] | Promise<Account[]>,
+    connectAccount: (args: { provider: Provider }) => Account | Promise<Account>,
+    disconnectAccount: (args: { id: AccountId }) => null | Promise<null>,
+    exportMyData: () => boolean | Promise<boolean>,
 };
 
 /**
@@ -695,6 +814,17 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): void 
             case "set_vt_key": return mockCommandHandler(mockHandlers.setVtKey, "set_vt_key", args);
             case "get_settings": return mockCommandHandler(mockHandlers.getSettings, "get_settings", args);
             case "set_settings": return mockCommandHandler(mockHandlers.setSettings, "set_settings", args);
+            case "get_integrations": return mockCommandHandler(mockHandlers.getIntegrations, "get_integrations", args);
+            case "clear_vt_key": return mockCommandHandler(mockHandlers.clearVtKey, "clear_vt_key", args);
+            case "set_oauth_client_id": return mockCommandHandler(mockHandlers.setOauthClientId, "set_oauth_client_id", args);
+            case "set_siem_settings": return mockCommandHandler(mockHandlers.setSiemSettings, "set_siem_settings", args);
+            case "set_siem_token": return mockCommandHandler(mockHandlers.setSiemToken, "set_siem_token", args);
+            case "test_siem": return mockCommandHandler(mockHandlers.testSiem, "test_siem", args);
+            case "preview_siem_event": return mockCommandHandler(mockHandlers.previewSiemEvent, "preview_siem_event", args);
+            case "list_accounts": return mockCommandHandler(mockHandlers.listAccounts, "list_accounts", args);
+            case "connect_account": return mockCommandHandler(mockHandlers.connectAccount, "connect_account", args);
+            case "disconnect_account": return mockCommandHandler(mockHandlers.disconnectAccount, "disconnect_account", args);
+            case "export_my_data": return mockCommandHandler(mockHandlers.exportMyData, "export_my_data", args);
             default: throw new Error(`No mock handler registered for command '${cmd}'`);
         }
     }, { shouldMockEvents: true });

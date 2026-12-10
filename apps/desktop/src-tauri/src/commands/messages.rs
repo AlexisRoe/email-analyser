@@ -4,7 +4,9 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::AppError;
-use crate::model::{AuthResults, Label, MAX_LABELS, MAX_NOTE_CHARS, ReputationEntry, UserVerdict};
+use crate::model::{
+    AccountId, AuthResults, Label, MAX_LABELS, MAX_NOTE_CHARS, ReputationEntry, UserVerdict,
+};
 
 /// Opaque message identifier (lower-case hex SHA-256 of the raw message).
 /// Validated on deserialisation, so a command never receives a malformed id.
@@ -121,6 +123,8 @@ pub enum DeleteScope {
     Messages { ids: Vec<MessageId> },
     /// Every message from one sender address.
     Sender { address: String },
+    /// Every message fetched from one connected account, plus its tokens.
+    Account { id: AccountId },
     /// Everything the app stores.
     All,
 }
@@ -137,7 +141,7 @@ impl DeleteScope {
                     && address.len() <= MAX_ADDRESS_LEN
                     && !address.chars().any(char::is_control)
             }
-            Self::All => true,
+            Self::Account { .. } | Self::All => true,
         }
     }
 }
