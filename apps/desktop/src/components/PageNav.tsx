@@ -3,7 +3,7 @@ import { ArrowLeft, type LucideIcon } from "lucide-react";
 import { strings } from "@/lib/strings";
 import { TAB_LINK } from "./CaseTabs";
 
-type PageNavProps = { to: "/settings"; label: string; icon: LucideIcon };
+type PageNavProps = { to: "/settings" | "/accounts"; label: string; icon: LucideIcon };
 
 /** Top-bar nav for a standalone page: "Back" (to the previous page, else home), then the page as the current tab. */
 export function PageNav({ to, label, icon: Icon }: PageNavProps) {

@@ -1,5 +1,5 @@
 import { Outlet, useMatchRoute } from "@tanstack/react-router";
-import { Settings } from "lucide-react";
+import { Settings, Users } from "lucide-react";
 import { CaseMenu } from "@/components/CaseMenu";
 import { CaseTabs } from "@/components/CaseTabs";
 import { DemoBadge } from "@/components/DemoBadge";
@@ -15,7 +15,9 @@ export function Layout() {
   const caseTabs = useCaseTabs();
   useTheme(); // keeps `.dark` in sync on every page
   const demo = useDemoMode();
-  const onSettings = useMatchRoute()({ to: "/settings" }) !== false;
+  const matchRoute = useMatchRoute();
+  const onSettings = matchRoute({ to: "/settings" }) !== false;
+  const onAccounts = matchRoute({ to: "/accounts" }) !== false;
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <TopBar
@@ -30,6 +32,8 @@ export function Layout() {
             <CaseTabs id={caseTabs.id} tabs={caseTabs.tabs} />
           ) : onSettings ? (
             <PageNav to="/settings" label={strings.nav.settings} icon={Settings} />
+          ) : onAccounts ? (
+            <PageNav to="/accounts" label={strings.nav.accounts} icon={Users} />
           ) : undefined
         }
       />
