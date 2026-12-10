@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ScoreRing } from "@/components/ScoreRing";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { AuthStatus, CaseMenuData } from "@/lib/case-menu";
+import type { CaseMenuData } from "@/lib/case-menu";
 import { formatSize } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
@@ -18,16 +17,6 @@ export type CaseMenuActions = {
   onDelete: () => void;
   onClose: () => void;
 };
-
-function authBadge(name: string, status: AuthStatus | null) {
-  const value = status ?? "none";
-  const bad = value === "fail" || value === "softfail" || value === "permerror";
-  return (
-    <Badge key={name} variant={bad ? "destructive" : "secondary"}>
-      {name} {value}
-    </Badge>
-  );
-}
 
 function Row({ label, children, mono }: { label: string; children: string; mono?: boolean }) {
   return (
@@ -118,42 +107,61 @@ export function MenuPanel({ children, actions, onClose }: MenuPanelProps) {
   );
 }
 
+/**
+ * Header facts and the estimated risk as its own part of the panel: on wide screens a full-height
+ * column with a divider on its left (centred, ring above the text); on narrow ones a full-width
+ * strip below the facts with a divider on top (ring beside the text). Negative margins cancel the
+ * panel's `p-6` so the dividers reach its edges.
+ */
 function CaseSummary({ data }: { data: CaseMenuData }) {
-  const sha = `${data.sha256.slice(0, 4)}…${data.sha256.slice(-4)}`;
   return (
-    <>
-      <h2 className="text-muted-foreground text-sm">{t.thisEmail}</h2>
-      <p className="break-words font-semibold text-xl">{data.subject || t.noSubject}</p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-        <Row label={t.from} mono>
-          {data.from}
-        </Row>
-        <Row label={t.to} mono>
-          {data.to}
-        </Row>
-        <Row label={t.date}>{data.date}</Row>
-        <Row label={t.file} mono>
-          {`${data.file}${data.size === null ? "" : ` · ${formatSize(data.size)}`} · SHA-256 ${sha}`}
-        </Row>
-      </dl>
-      <div className="flex flex-wrap gap-2">
-        {authBadge("SPF", data.spf)}
-        {authBadge("DKIM", data.dkim)}
-        {authBadge("DMARC", data.dmarc)}
-        <Badge variant="outline">
-          {t.attachments(data.attachments)} · {t.links(data.links)}
-        </Badge>
-      </div>
-      <div className="flex items-center gap-3 border-t pt-4">
-        <ScoreRing score={data.score} verdict={data.verdict} label={t.score(data.score)} />
+    <div className="grid flex-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
+      {/* Subject gets twice the row spacing below it. */}
+      <div className="flex min-w-0 flex-col gap-6">
         <div>
-          <p className="font-semibold">{strings.verdictText[data.verdict]}</p>
-          <p className="text-muted-foreground text-sm">
-            {t.risks(data.risks)} · {t.cautions(data.cautions)}
-          </p>
+          <h2 className="text-muted-foreground text-sm">{t.subject}</h2>
+          <p className="break-words font-semibold text-xl">{data.subject || t.noSubject}</p>
         </div>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+          <Row label={t.from} mono>
+            {data.from}
+          </Row>
+          <Row label={t.to} mono>
+            {data.to}
+          </Row>
+          <Row label={t.date}>{data.date}</Row>
+          <Row label={t.messageId} mono>
+            {data.messageId || t.missing}
+          </Row>
+          <Row label={t.fileName} mono>
+            {data.file}
+          </Row>
+          <Row label={t.fileSize}>{data.size === null ? t.missing : formatSize(data.size)}</Row>
+        </dl>
       </div>
-    </>
+      <section
+        aria-labelledby="risk-title"
+        className="-mx-6 -mb-6 flex flex-col gap-3 self-stretch border-t px-6 py-6 xl:-my-6 xl:mx-0 xl:justify-center xl:border-t-0 xl:border-s xl:ps-8 xl:pe-2 xl:text-center"
+      >
+        <h2 id="risk-title" className="text-muted-foreground text-sm">
+          {t.risk}
+        </h2>
+        <div className="flex items-center gap-3 xl:flex-col xl:gap-5">
+          <ScoreRing
+            score={data.score}
+            verdict={data.verdict}
+            label={t.score(data.score)}
+            className="xl:size-24"
+          />
+          <div>
+            <p className="font-semibold">{strings.verdictText[data.verdict]}</p>
+            <p className="text-muted-foreground text-sm">
+              {t.risks(data.risks)} · {t.cautions(data.cautions)}
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 

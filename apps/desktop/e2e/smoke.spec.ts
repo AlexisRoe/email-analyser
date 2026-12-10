@@ -196,7 +196,7 @@ test("logo menu: case menu on Settings reached from a case; recent cases, then e
   await page.getByRole("link", { name: /Settings/ }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await page.getByRole("button", { name: "Case menu" }).click();
-  await expect(page.getByText("This email")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Estimated risk" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Export report" })).toBeEnabled();
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: "Erase data" }).click();

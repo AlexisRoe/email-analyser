@@ -1,6 +1,6 @@
-import type { AuthStatus, Label, LabelColor, Note, UserVerdict, Verdict } from "@/ipc/bindings";
+import type { Label, LabelColor, Note, UserVerdict, Verdict } from "@/ipc/bindings";
 
-export type { AuthStatus, Label, LabelColor, Note, UserVerdict, Verdict };
+export type { Label, LabelColor, Note, UserVerdict, Verdict };
 
 /** UI-shaped data of the case menu, built by `hooks/use-case-menu.ts`. */
 export type CaseMenuData = {
@@ -8,14 +8,10 @@ export type CaseMenuData = {
   from: string;
   to: string;
   date: string;
+  /** Message-ID header; empty when missing. */
+  messageId: string;
   file: string;
   size: number | null;
-  sha256: string;
-  spf: AuthStatus | null;
-  dkim: AuthStatus | null;
-  dmarc: AuthStatus | null;
-  attachments: number;
-  links: number;
   score: number;
   verdict: Verdict;
   risks: number;

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import type { CaseMenuData } from "@/lib/case-menu";
 import { renderAt } from "@/test-utils";
@@ -9,14 +9,9 @@ const data: CaseMenuData = {
   from: "Payroll <p@x.example>",
   to: "j@y.example",
   date: "Mon 30 Nov 2026",
+  messageId: "<abc.123@x.example>",
   file: "abcd1234.eml",
   size: 49766,
-  sha256: `${"9f3c".padEnd(60, "0")}a71e`,
-  spf: "fail",
-  dkim: "none",
-  dmarc: "fail",
-  attachments: 2,
-  links: 5,
   score: 82,
   verdict: "phishing",
   risks: 6,
@@ -36,15 +31,37 @@ function setup() {
   return { fns, ready: renderAt("/case/abc/body", <CaseMenuPanel data={data} {...fns} />) };
 }
 
-test("shows summary, auth chips, score and counts", async () => {
+test("shows subject, header facts and the risk card; no auth chips or SHA", async () => {
   await setup().ready;
-  expect(await screen.findByText("Action required")).toBeInTheDocument();
-  expect(screen.getByText("SPF fail")).toBeInTheDocument();
-  expect(screen.getByText("DKIM none")).toBeInTheDocument();
-  expect(screen.getByRole("img", { name: "Score 82 of 100" })).toBeInTheDocument();
-  expect(screen.getByText("Likely phishing")).toBeInTheDocument();
-  expect(screen.getByText("6 risks · 3 cautions")).toBeInTheDocument();
-  expect(screen.getByText("2 attachments · 5 links")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Subject" })).toBeInTheDocument();
+  expect(screen.getByText("Action required")).toBeInTheDocument();
+  const facts = (label: string) => screen.getByText(label).nextElementSibling;
+  expect(facts("Message-ID")).toHaveTextContent("<abc.123@x.example>");
+  expect(facts("File name")).toHaveTextContent("abcd1234.eml");
+  expect(facts("File size")).toHaveTextContent("48.6 KB");
+  const risk = screen.getByRole("region", { name: "Estimated risk" });
+  expect(within(risk).getByRole("img", { name: "Score 82 of 100" })).toBeInTheDocument();
+  expect(within(risk).getByText("Likely phishing")).toBeInTheDocument();
+  expect(within(risk).getByText("6 risks · 3 cautions")).toBeInTheDocument();
+  expect(screen.queryByText(/SPF|SHA-256|attachments ·/)).toBeNull();
+});
+
+test("missing Message-ID and size show a dash", async () => {
+  await renderAt(
+    "/case/abc/body",
+    <CaseMenuPanel
+      data={{ ...data, messageId: "", size: null }}
+      onExport={vi.fn()}
+      onCopyIocs={vi.fn()}
+      onDownload={vi.fn()}
+      onRunAgain={vi.fn()}
+      onOpenAnother={vi.fn()}
+      onDelete={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+  expect((await screen.findByText("Message-ID")).nextElementSibling).toHaveTextContent("—");
+  expect(screen.getByText("File size").nextElementSibling).toHaveTextContent("—");
 });
 
 test("actions call their callbacks", async () => {
