@@ -341,14 +341,16 @@ export function isPrivateIp(ip: string): boolean {
   return v === "::1" || /^f[cd][0-9a-f]{0,2}:/.test(v) || /^fe[89ab][0-9a-f]?:/.test(v);
 }
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** `(name [addr])` pairs in Received headers; static pattern, bounded input. */
+const NAME_ADDR = /\(\s*([A-Za-z0-9.-]{1,253})\s+\[(?:IPv6:)?([0-9A-Fa-f.:]{1,45})\]/g;
 
 /** Name the receiving server recorded for `ip` (`from x (name [ip])`); null when unknown. */
 function reportedName(received: readonly string[], ip: string): string | null {
-  const re = new RegExp(`\\(\\s*([A-Za-z0-9.-]+)\\s+\\[(?:IPv6:)?${escapeRe(ip)}\\]`, "i");
   for (const v of received) {
-    const name = re.exec(v)?.[1];
-    if (name && name.toLowerCase() !== "unknown") return name.toLowerCase();
+    for (const m of v.matchAll(NAME_ADDR)) {
+      const name = m[1]?.toLowerCase();
+      if (m[2]?.toLowerCase() === ip && name && name !== "unknown") return name;
+    }
   }
   return null;
 }
