@@ -30,7 +30,7 @@ test("every route renders its page inside the shell", async () => {
   await goto("/case/abc");
   expect(await screen.findByRole("heading", { name: "Body" })).toBeInTheDocument();
   expect(router.state.location.pathname).toBe("/case/abc/body");
-  expect(screen.getByText(/Nothing in this email has been loaded/)).toBeInTheDocument();
+  expect(screen.queryByText(/Nothing in this email has been loaded/)).not.toBeInTheDocument();
 
   for (const [path, name] of [
     ["headers", "Headers"],

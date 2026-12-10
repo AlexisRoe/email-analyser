@@ -1,9 +1,6 @@
 /** All UI text (English only). Components take strings from here, never inline literals. */
 export const strings = {
   app: { name: "Email Analyser" },
-  footer: {
-    case: "Nothing in this email has been loaded from the internet. Links, domains and IP addresses are shown defanged.",
-  },
   nav: {
     main: "Main",
     caseSections: "Case sections",

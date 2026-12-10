@@ -3,7 +3,6 @@ import { z } from "zod";
 import { AccountsPage } from "@/features/accounts/AccountsPage";
 import { AttachmentsPage } from "@/features/case/AttachmentsPage";
 import { BodyPage } from "@/features/case/BodyPage";
-import { CaseLayout } from "@/features/case/CaseLayout";
 import { HeadersPage } from "@/features/case/HeadersPage";
 import { IocsPage } from "@/features/case/IocsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
@@ -21,7 +20,6 @@ const caseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/case/$id",
   params: { parse: (raw) => ({ id: z.string().min(1).max(128).parse(raw.id) }) },
-  component: CaseLayout,
 });
 const caseIndexRoute = createRoute({
   getParentRoute: () => caseRoute,
