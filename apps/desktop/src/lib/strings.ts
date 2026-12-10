@@ -76,6 +76,7 @@ export const strings = {
     gray: "Gray",
   },
   tabs: {
+    dashboard: "Dashboard",
     body: "Body",
     headers: "Headers",
     attachments: "Attachments",
@@ -695,6 +696,7 @@ export const strings = {
     compareByEye: "Compare by eye",
   },
   case: {
+    dashboard: "Dashboard",
     body: "Body",
     headers: "Headers",
     attachments: "Attachments",

@@ -33,6 +33,7 @@ test("every route renders its page inside the shell", async () => {
   expect(screen.queryByText(/Nothing in this email has been loaded/)).not.toBeInTheDocument();
 
   for (const [path, name] of [
+    ["dashboard", "Dashboard"],
     ["headers", "Headers"],
     ["attachments", "Attachments"],
     ["iocs", "IOCs"],
