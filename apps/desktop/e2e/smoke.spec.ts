@@ -45,12 +45,14 @@ test("theme choice applies and persists across reloads", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
-test("demo data banner is always visible and demo cannot be switched off in the preview", async ({
+test("demo badge is always visible and demo cannot be switched off in the preview", async ({
   page,
 }) => {
   await page.goto("/settings");
-  await expect(page.getByRole("status")).toContainText("Demo data");
+  await page.getByRole("button", { name: "Demo data: show details" }).click();
+  await expect(page.getByText(/made-up emails kept in memory only/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Exit demo" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: "Demo mode" }).click();
   const toggle = page.getByRole("switch", { name: "Use demo data" });
   await expect(toggle).toBeChecked();

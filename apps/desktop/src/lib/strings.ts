@@ -144,7 +144,9 @@ export const strings = {
     demoHint: "Click through the app with made-up emails. Nothing real is read or stored.",
   },
   demo: {
-    banner: "Demo data: made-up emails kept in memory only. Reloading resets them.",
+    badge: "Demo",
+    label: "Demo data: show details",
+    info: "Demo data: made-up emails kept in memory only. Reloading resets them.",
     exit: "Exit demo",
   },
   settings: {
