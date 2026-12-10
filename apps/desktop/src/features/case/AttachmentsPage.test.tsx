@@ -49,14 +49,14 @@ test("card: claimed vs actual type, disguised flag, size, hash, reputation place
   expect(look).toHaveTextContent(/No double extensions\.\s*:\s*\.pdf\.html/);
 });
 
-test("filter strip: All and one chip per attachment", async () => {
+test("filter tabs: All and one tab per attachment", async () => {
   await setup();
-  const strip = screen.getByRole("list", { name: "Show attachments" });
-  const all = within(strip).getByRole("button", { name: /All\s*1/ });
-  expect(all).toHaveAttribute("aria-pressed", "true");
-  const chip = within(strip).getByRole("button", { name: new RegExp(NAME) });
-  fireEvent.click(chip);
-  expect(chip).toHaveAttribute("aria-pressed", "true");
+  const strip = screen.getByRole("tablist", { name: "Show attachments" });
+  const all = within(strip).getByRole("tab", { name: /All\s*1/ });
+  expect(all).toHaveAttribute("aria-selected", "true");
+  const tab = within(strip).getByRole("tab", { name: new RegExp(NAME) });
+  fireEvent.mouseDown(tab);
+  expect(tab).toHaveAttribute("aria-selected", "true");
   expect(card()).toBeVisible();
 });
 
@@ -66,8 +66,8 @@ test("finding opens its detail and outlines the attachment", async () => {
   expect(screen.getByRole("heading", { name: /looks like a PDF/ })).toBeVisible();
   expect(card().className).toContain("outline-2");
   fireEvent.click(screen.getByRole("button", { name: "Open in Attachments" }));
-  expect(screen.getByRole("button", { name: new RegExp(NAME) })).toHaveAttribute(
-    "aria-pressed",
+  expect(screen.getByRole("tab", { name: new RegExp(NAME) })).toHaveAttribute(
+    "aria-selected",
     "true",
   );
   fireEvent.click(screen.getByRole("button", { name: "All findings" }));

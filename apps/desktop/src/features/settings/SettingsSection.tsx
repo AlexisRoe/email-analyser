@@ -3,10 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 type SettingsSectionProps = { id: string; title: string; hint?: string; children: ReactNode };
 
-/** One titled card of the Settings page; `id` is the anchor of the section nav. */
+/** One titled card of the Settings page; shown in its Settings tab. */
 export function SettingsSection({ id, title, hint, children }: SettingsSectionProps) {
   return (
-    <Card id={id} aria-labelledby={`${id}-title`} role="region" className="scroll-mt-4">
+    <Card id={id} aria-labelledby={`${id}-title`} role="region">
       <CardHeader>
         <CardTitle>
           <h3 id={`${id}-title`}>{title}</h3>

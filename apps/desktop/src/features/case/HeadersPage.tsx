@@ -1,5 +1,6 @@
 import { useParams } from "@tanstack/react-router";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SubBar, SubBarTabs } from "@/components/SubBar";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { strings } from "@/lib/strings";
 import { DetectedPanel } from "./DetectedPanel";
 import { FindingDetail } from "./FindingDetail";
@@ -34,15 +35,17 @@ export function HeadersPage() {
   return (
     <Tabs value={h.view} onValueChange={h.setView} className="gap-4">
       {title}
-      <TabsList aria-label={t.views}>
-        <TabsTrigger value="detected">
-          {t.detected} <Count n={h.detected.cards.length} />
-        </TabsTrigger>
-        <TabsTrigger value="route">{t.route}</TabsTrigger>
-        <TabsTrigger value="all">
-          {t.all} <Count n={h.total} />
-        </TabsTrigger>
-      </TabsList>
+      <SubBar>
+        <SubBarTabs aria-label={t.views}>
+          <TabsTrigger value="detected">
+            {t.detected} <Count n={h.detected.cards.length} />
+          </TabsTrigger>
+          <TabsTrigger value="route">{t.route}</TabsTrigger>
+          <TabsTrigger value="all">
+            {t.all} <Count n={h.total} />
+          </TabsTrigger>
+        </SubBarTabs>
+      </SubBar>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           <TabsContent value="detected">
