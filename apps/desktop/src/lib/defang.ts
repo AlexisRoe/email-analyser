@@ -7,6 +7,15 @@ export function defang(value: string): string {
     .replaceAll("@", "[@]");
 }
 
+/** Inverse of `defang`, for tests and analyst tooling; the UI never renders its result. */
+export function refang(value: string): string {
+  return value
+    .replace(/^hxx(ps?):\/\//i, (_, s: string) => `htt${s.toLowerCase()}://`)
+    .replace(/^fxp(s?):\/\//i, (_, s: string) => `ftp${s.toLowerCase()}://`)
+    .replaceAll("[.]", ".")
+    .replaceAll("[@]", "@");
+}
+
 type IocLists = {
   links: readonly { href: string }[];
   domains: readonly { domain: string }[];

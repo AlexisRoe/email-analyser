@@ -82,10 +82,11 @@ export function useImportMessages() {
   });
 }
 
-export function useReport(id: MessageId) {
+export function useReport(id: MessageId, enabled = true) {
   return useQuery({
     queryKey: queryKeys.message(id),
     queryFn: () => unwrap(commands.getReport(id)),
+    enabled,
   });
 }
 
@@ -185,10 +186,13 @@ export function useDeleteMessages() {
   });
 }
 
+/** Explicit URL lookup; the stored report then carries the cached result. */
 export function useCheckUrl() {
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (v: { id: MessageId; linkIndex: number }) =>
       unwrap(commands.checkUrl(v.id, v.linkIndex)),
+    onSuccess: (_, v) => client.invalidateQueries({ queryKey: queryKeys.message(v.id) }),
   });
 }
 

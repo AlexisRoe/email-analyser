@@ -115,3 +115,27 @@ test("Attachments tab: disguised card and paged hex view", async ({ page }) => {
   await dialog.getByRole("button", { name: /Next page/ }).click();
   await expect(dialog.getByText("00001000")).toBeVisible();
 });
+
+test("IOCs tab: defanged tables, counts and VirusTotal notice", async ({ page }) => {
+  await page.goto(`/case/${"dec0de01".repeat(8)}/iocs`);
+  await expect(page.getByRole("link", { name: /IOCs\s*16/ })).toBeVisible();
+  const links = page.getByRole("table", { name: "Links" });
+  await expect(
+    links.getByText("hxxps://contoso-hr-portal[.]test/login?session=8f3a"),
+  ).toBeVisible();
+  await expect(page.locator("main a[href^='http']")).toHaveCount(0);
+  await page.screenshot({ path: "test-results/iocs-links.png", fullPage: true });
+  await links.getByRole("button", { name: /Check URL hxxps:\/\/short/ }).click();
+  const notice = page.getByRole("dialog", { name: "Look up on VirusTotal?" });
+  await expect(notice).toBeVisible();
+  await notice.getByRole("button", { name: "Cancel" }).click();
+  for (const [tab, shot] of [
+    ["Domains", "iocs-domains"],
+    ["IP addresses", "iocs-ips"],
+    ["Images", "iocs-images"],
+  ] as const) {
+    await page.getByRole("tab", { name: new RegExp(tab) }).click();
+    await expect(page.getByRole("heading", { name: `Findings in ${tab}` })).toBeVisible();
+    await page.screenshot({ path: `test-results/${shot}.png`, fullPage: true });
+  }
+});

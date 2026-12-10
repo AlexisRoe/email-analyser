@@ -5,9 +5,9 @@ export type CaseTab = {
   to: "/case/$id/body" | "/case/$id/headers" | "/case/$id/attachments" | "/case/$id/iocs";
   label: string;
   /** Number of items; omitted until the report is loaded. */
-  count?: number;
+  count?: number | undefined;
   /** Red dot: something in this tab needs attention. */
-  alert?: boolean;
+  alert?: boolean | undefined;
 };
 
 type CaseTabsProps = { id: string; tabs: readonly CaseTab[] };
