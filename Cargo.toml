@@ -26,7 +26,7 @@ thiserror = "=2.0.21"
 specta = { version = "=2.0.0-rc.28", features = ["derive"] }
 specta-typescript = "=0.0.15"
 tauri = { version = "=2.13.0", default-features = false }
-tauri-build = "=2.8.0"
+tauri-build = "=2.8.1"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 tokio = { version = "=1.54.1", default-features = false }
 tracing = "=0.1.44"
